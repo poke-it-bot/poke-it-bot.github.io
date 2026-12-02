@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>PokeBot, Grey shoe</title>
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a class="btn" href="../../index.html">PokeBot</a></div>
+<h1>Grey shoe</h1>
+<section>
+<h2>How <span class="pb">PokeBot</span> built it</h2>
+<div class="stepvideo">
+<video controls muted loop playsinline preload="metadata" data-auto poster="../media/steps/grey_shoe/steps.jpg" ><source src="../media/steps/grey_shoe/steps.mp4" type="video/mp4"></video>
+</div></section>
+<section>
+<h2>All pushes</h2>
+<p class="note">Each clip shows a held-out push. For that push, the fit uses all other pushes and predicts the held-out push in simulation.</p>
+<div class="clips push three">
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_14.jpg" ><source src="../media/clips/grey_shoe/g0_push_14.mp4" type="video/mp4"></video><figcaption>Push 1, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_4.jpg" ><source src="../media/clips/grey_shoe/g0_push_4.mp4" type="video/mp4"></video><figcaption>Push 2, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_11.jpg" ><source src="../media/clips/grey_shoe/g0_push_11.mp4" type="video/mp4"></video><figcaption>Push 3, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_2.jpg" ><source src="../media/clips/grey_shoe/g0_push_2.mp4" type="video/mp4"></video><figcaption>Push 4, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_12.jpg" ><source src="../media/clips/grey_shoe/g0_push_12.mp4" type="video/mp4"></video><figcaption>Push 5, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_10.jpg" ><source src="../media/clips/grey_shoe/g0_push_10.mp4" type="video/mp4"></video><figcaption>Push 6, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_13.jpg" ><source src="../media/clips/grey_shoe/g0_push_13.mp4" type="video/mp4"></video><figcaption>Push 7, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_6.jpg" ><source src="../media/clips/grey_shoe/g0_push_6.mp4" type="video/mp4"></video><figcaption>Push 8, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_5.jpg" ><source src="../media/clips/grey_shoe/g0_push_5.mp4" type="video/mp4"></video><figcaption>Push 9, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/grey_shoe/g0_push_3.jpg" ><source src="../media/clips/grey_shoe/g0_push_3.mp4" type="video/mp4"></video><figcaption>Push 10, held out</figcaption></figure>
+</div>
+</section>
+</main>
+<script>
+(function () {
+  var vids = document.querySelectorAll("video[data-auto]");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+      });
+    }, { threshold: 0.25, rootMargin: "120px 0px" });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+})();
+</script>
+</body>
+</html>

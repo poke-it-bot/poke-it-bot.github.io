@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>PokeBot: Physics-Ready Digital Twins from a Phone and a Poke</title>
+<meta name="description" content="PokeBot: physics-ready digital twins from a phone and a poke.">
+<style>
+:root {
+  --bg: #ffffff; --panel: #f5f5f6; --fg: #17181a; --mut: #50545b; --line: #d6d8dc; --media: #0c0d0f;
+  --accent: #FF8F78; --accent-text: #c9472d;
+  --f: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --f-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+  --t1: 14px; --t2: 16px; --t3: 24px; --t4: clamp(2rem, 4.6vw, 3rem);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 64px;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #141517; --panel: #1d1e21; --fg: #ececee; --mut: #a4a8af; --line: #34363b; --media: #000000; --accent-text: #FF8F78; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #141517; --panel: #1d1e21; --fg: #ececee; --mut: #a4a8af; --line: #34363b; --media: #000000; --accent-text: #FF8F78; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--t2)/1.6 var(--f); overflow-x: hidden; }
+a { color: var(--accent-text); }
+.pb { color: var(--accent-text); font-weight: 700; letter-spacing: .01em; }
+main { max-width: 1152px; margin: 0 auto; padding: 0 var(--s3) var(--s4); }
+main > * { min-width: 0; }
+.teaser { max-width: 1152px; margin: 0 auto; padding: var(--s3) var(--s3) 0; text-align: center; }
+.teaser .plate { background: #ffffff; border-radius: var(--radius); overflow: hidden; line-height: 0; }
+.teaser .plate video { width: 100%; height: auto; display: block; background: #ffffff; aspect-ratio: 1920 / 1010; }
+.teaser h1 { font: 700 var(--t4)/1.15 var(--f); letter-spacing: -0.01em; margin: var(--s3) auto var(--s1); max-width: 20em; }
+.teaser .authors { margin: 0 auto 4px; color: var(--fg); font-size: var(--t2); font-weight: 600; }
+.teaser .affil { margin: 0 auto var(--s1); color: var(--mut); font-size: var(--t2); }
+.teaser .authors sup, .teaser .affil sup { font-size: .7em; }
+.teaser .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: var(--s2) auto var(--s2); }
+.teaser .lbtn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--mut); font-size: var(--t2); font-weight: 600; line-height: 1.2; cursor: default; }
+.teaser .lbtn small { font-weight: 400; font-size: .85em; }
+.teaser .lbtn svg { width: 18px; height: 18px; flex: none; }
+nav.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s3); padding: 12px var(--s3); margin: 0 0 var(--s4); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); font-size: var(--t1); }
+nav.top a { color: var(--fg); text-decoration: none; font-weight: 600; }
+nav.top a:hover { color: var(--accent-text); text-decoration: underline; }
+.cite { font-size: var(--t1); white-space: nowrap; }
+.cite a { text-decoration: none; }
+ol.refs { margin: 0; padding-left: var(--s4); font-size: var(--t1); color: var(--mut); line-height: 1.5; }
+ol.refs li { margin: 0 0 var(--s1); padding-left: var(--s1); }
+ol.refs li:target { color: var(--fg); }
+section { margin: 0 0 var(--s4); }
+h2 { font: 700 var(--t3)/1.25 var(--f); margin: 0 0 var(--s3); padding-bottom: var(--s1); border-bottom: 1px solid var(--accent); }
+h3 { font: 700 var(--t2)/1.3 var(--f); margin: 0 0 var(--s1); }
+p { margin: 0 0 var(--s2); max-width: 70ch; }
+.lead { color: var(--mut); margin-bottom: var(--s3); }
+video { width: 100%; height: auto; display: block; border-radius: var(--radius); background: var(--media); }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: var(--t1); color: var(--mut); margin-top: var(--s1); line-height: 1.4; }
+.hero video { aspect-ratio: 16 / 9; }
+.card, a.tile { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 6px; min-width: 0; color: var(--fg); text-decoration: none; }
+a.tile:hover, a.tile:focus-visible { border-color: var(--accent); }
+.card video { border-radius: calc(var(--radius) - 4px); object-fit: contain; background: var(--media); }
+.card figcaption { margin: var(--s1) 4px 2px; }
+figure:not(.card) > figcaption { font-style: italic; font-size: 0.85rem; padding-left: 10px; border-left: 2px solid #FF8F78; margin-top: 10px; }
+.grid { display: grid; gap: var(--s2); }
+.tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+a.tile img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: calc(var(--radius) - 4px); background: var(--media); }
+a.tile b { display: block; font-size: var(--t1); font-weight: 600; line-height: 1.3; margin: var(--s1) 4px 2px; }
+.rooms { margin: var(--s2) 0 0; font-size: var(--t1); color: var(--mut); }
+.pfig img { display: block; width: 100%; height: auto; background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius); }
+.pfig { padding: 0; }
+.step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s3); align-items: center; margin: 0 0 var(--s4); }
+.step.wide { grid-template-columns: minmax(0, 1fr); }
+.step h3 { display: flex; align-items: center; gap: var(--s1); font-size: 20px; }
+.step h3 b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--accent); font-size: var(--t1); font-weight: 700; flex: none; }
+.step p { color: var(--fg); }
+.eq { font: 20px/1.9 var(--f-math); padding: var(--s2) var(--s3); margin: 0 0 var(--s2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow-x: auto; white-space: nowrap; }
+.eq small { display: block; font: 600 var(--t1)/1.4 var(--f); color: var(--mut); }
+.eq i { font-style: italic; }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s1) var(--s2) var(--s2); margin: 0 0 var(--s2); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: var(--t1); font-variant-numeric: tabular-nums; }
+caption { caption-side: top; text-align: left; color: var(--mut); padding: var(--s1) 0 var(--s2); line-height: 1.4; }
+th, td { padding: 6px 12px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead tr:first-child th { border-top: 1px solid var(--fg); }
+thead tr:last-child th { border-bottom: 1px solid var(--fg); }
+thead th.grp { text-align: center; border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 1px solid var(--fg); }
+tr.pbrow td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+td b { font-weight: 700; }
+.vbox { position: relative; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s2); background: var(--bg); }
+.vb-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); margin: 0 0 var(--s2); }
+.vb-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.vb-seg button { font: 600 var(--t1)/1 var(--f); padding: 8px 16px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+.vb-seg button + button { border-left: 1px solid var(--line); }
+.vb-seg button[aria-pressed="true"] { background: var(--accent); color: #17181a; }
+.vb-legend { display: flex; flex-wrap: wrap; gap: 4px var(--s1); }
+.vb-legend button { display: inline-flex; align-items: center; gap: 6px; font: 400 var(--t1)/1.2 var(--f); color: var(--fg); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.vb-legend button.hot { background: var(--panel); border-color: var(--line); }
+.vb-legend button[aria-pressed="true"] { border-color: var(--accent-text); }
+.vb-legend i { width: 12px; height: 12px; border: 1px solid var(--fg); display: inline-block; }
+.vb-seg button:focus-visible, .vb-legend button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.vb-plot { overflow-x: auto; }
+.vb-plot svg { display: block; font-family: var(--f); }
+.vb-plot text { fill: var(--fg); font-size: var(--t1); }
+.vb-plot text.pt { font-size: var(--t2); }
+.vb-plot text.rd { fill: #3D6FB6; font-weight: 700; }
+.vb-plot line.gr { stroke: var(--line); stroke-dasharray: 1 3; }
+.vb-plot line.ax { stroke: var(--fg); stroke-width: 1; }
+.vb-plot line.dash { stroke: #3D6FB6; stroke-width: 1.2; stroke-dasharray: 4 3; pointer-events: none; }
+.vb-plot .hit { fill: transparent; }
+.vb-plot .bar { stroke: var(--fg); stroke-width: .8; transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.vb-plot .vl { transition: opacity .5s .5s; }
+.vb-plot svg.pre .bar { transform: scaleY(0); }
+.vb-plot svg.pre .vl, .vb-plot svg.pre .dash { opacity: 0; }
+.vb-plot .b { cursor: pointer; transition: opacity .15s; outline: none; }
+.vb-plot svg.dim .b { opacity: .25; }
+.vb-plot svg.dim .b.on { opacity: 1; }
+.vb-plot .raised { pointer-events: none; }
+.vb-plot .raised .bar { stroke-width: 2.2; }
+.vb-plot .b:focus-visible .bar { stroke: var(--accent-text); stroke-width: 2.5; }
+.vb-note { margin: var(--s1) 0 0; font-size: var(--t1); color: var(--mut); }
+.vb-note:empty { margin: 0; }
+.vb-tip { position: absolute; z-index: 3; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: none; background: var(--fg); color: var(--bg); font-size: var(--t1); line-height: 1.35; padding: 6px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; transition: opacity .12s; }
+.vb-tip.on { opacity: 1; }
+.chartfig { margin: 0 0 var(--s2); }
+@media (max-width: 720px) { .vb-seg button { padding: 8px 10px; } }
+@media (prefers-reduced-motion: reduce) { .vb-plot .bar, .vb-plot .vl { transition: none; } }
+
+.lg path { fill: #4d4d4d; }
+.vb-legend .lg { flex: none; }
+.vb-ref { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t1); color: var(--mut); padding: 4px 8px; }
+.vb-ref i { width: 22px; border-top: 2px dashed #9a9a9a; display: inline-block; }
+.vb-legend .sw, .vb-legend svg.sw { flex: none; }
+.vb-legend .sw path { fill: #3D6FB6; stroke: #17181a; stroke-width: 1; }
+.vb-plot path.pt3 { fill: #3D6FB6; stroke: #17181a; stroke-width: 1; }
+.vb-plot line.refline { stroke: #9a9a9a; stroke-width: 1.2; stroke-dasharray: 4 3; pointer-events: none; }
+.vb-plot circle.hit { fill: transparent; }
+.vb-plot circle.dot { fill: #ffffff; stroke: #17181a; stroke-width: 1.3; }
+.vb-plot line.med { stroke: #17181a; stroke-width: 2.4; }
+.vb-plot rect.band { fill: #FF8F78; opacity: .35; }
+.vb-plot text.pbl { fill: var(--accent-text); font-weight: 600; }
+.vb-plot text.n { fill: var(--mut); }
+.vb-plot text.xl { font-size: var(--t1); }
+.vb-plot svg.dim [data-k] { opacity: .25; transition: opacity .15s; }
+.vb-plot svg.dim [data-k].on { opacity: 1; }
+.vb-plot svg.pre .dot, .vb-plot svg.pre .med { opacity: 0; }
+.vb-plot .dot, .vb-plot .med { transition: opacity .6s .2s; }
+.vb-plot .b:focus-visible .dot, .vb-plot .b:focus-visible .pt3 { stroke: var(--accent-text); stroke-width: 2.5; }
+#robot .chartfig { margin: 0 0 var(--s2); }
+
+h3.group { margin-top: 56px; margin-bottom: 14px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 22px; letter-spacing: -0.01em; }
+h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em; margin-right: 10px; border-radius: 2px; background: #FF8F78; vertical-align: -0.08em; }
+.rrow { display: grid; gap: var(--s2); margin: 0 0 var(--s2); }
+.rplots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s3); align-items: start; }
+.rplots p { margin: var(--s1) 0 0; font-size: var(--t1); }
+@media (max-width: 1000px) {
+  .step { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+}
+@media (max-width: 720px) {
+  main { padding: 0 var(--s2) var(--s4); }
+  .teaser { padding: var(--s2) var(--s2) 0; }
+  nav.top { margin: 0 0 var(--s3); padding: 10px var(--s2); gap: 6px var(--s2); }
+  section { margin-bottom: 48px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1); }
+  .rrow, .rplots { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<section class="teaser" id="top">
+<div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.jpg" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
+<script>
+(function () { var v = document.getElementById("teaser"); if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.preload = "none"; v.pause(); } })();
+</script>
+<h1><span class="pb">PokeBot</span>: Physics-Ready Digital Twins from a Phone and a Poke</h1>
+<p class="authors">Yuze&nbsp;Cai<sup>1</sup>, Zehao&nbsp;Wen<sup>1</sup>, Justin&nbsp;Ely<sup>1</sup>, Tuhin&nbsp;Basu<sup>1</sup>, Yash&nbsp;Jangir<sup>1</sup>, Homanga&nbsp;Bharadhwaj<sup>1</sup></p>
+<p class="affil"><sup>1</sup>Johns Hopkins University</p>
+<p class="links"><span class="lbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>Paper <small>coming soon</small></span><span class="lbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"></path><path d="M16 8l4 4-4 4"></path><path d="M13.5 5l-3 14"></path></svg>Code <small>coming soon</small></span></p>
+</section>
+<nav class="top" aria-label="Sections">
+<a href="#video">Video</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#objects">Objects</a><a href="#robot">Robot trials</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="video" class="hero">
+<h2>Overview video</h2>
+<video controls playsinline preload="metadata" poster="files/media/overview/overview_poster.jpg"><source src="files/media/overview/overview.mp4" type="video/mp4"></video>
+</section>
+
+<section id="abstract" class="abstract">
+<h2>Abstract</h2>
+<p>Visual reconstruction tools for real2sim recover object shapes <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-2">2</a>]</span>, but appearance alone does not uniquely determine interaction physics properties like friction or mass distribution. We introduce <span class="pb">PokeBot</span>, a cheap and accessible framework which turns human-driven pokes with force reading and single-phone captures into simulator assets rich in interaction physics that are useful for real2sim2real manipulation. <span class="pb">PokeBot</span> provides the missing interaction measurements: a person pushing objects with a US$20 force probe and a phone/tablet with LiDAR depth. Our key insight is that foundation vision models can now recover object geometry and motion from a phone&#x27;s color video and depth <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</span>, while humans can choose informative pushes from our strong object interaction intuitions. Together, these enable system identification with a single force sensor, without motion capture, multi-axis force/torque sensors or robots <span class="cite">[<a href="#ref-4">4</a>, <a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</span>. <span class="pb">PokeBot</span> scales to complex environments and objects. Paired with recent advances in monocular agentic scene-reconstruction methods <span class="cite">[<a href="#ref-7">7</a>]</span>, <span class="pb">PokeBot</span> identifies and produces entire structured scenes with sliding and articulated objects, such as a kitchen counter or an office desk. Across 404 held-out pokes on 35 objects and articulated parts, 21 of them in 3 scanned scenes, the fitted twins cut the unseen interaction motion error by at least 58% compared with assets whose physics come from VLM guesses. We also demonstrate sim2real transfer of <span class="pb">PokeBot</span> assets in 93 real robot rollouts across two different embodiments.</p>
+</section>
+
+<section id="method">
+<h2>Method</h2>
+<p class="lead"><span class="pb">PokeBot</span> works in four steps.</p>
+
+<div class="step">
+<div>
+<h3><b>1</b>Capture</h3>
+<p>A person pokes each object with a handheld force probe while a phone or tablet records RGB video and LiDAR depth.</p>
+<figure class="pfig" style="margin-top: var(--s2)"><img src="files/media/fig/probe.png" alt="The probe from outside and cut open" loading="lazy"><figcaption>The probe holds a load cell, a NAU7802 ADC and an ESP32 in a 3D printed housing.</figcaption></figure>
+</div>
+<figure class="pfig"><img src="files/media/fig/setup.png" alt="The recording setup" loading="lazy"></figure>
+</div>
+
+<div class="step wide">
+<div>
+<h3><b>2</b>Track</h3>
+<p>SAM 3 <span class="cite">[<a href="#ref-8">8</a>]</span> segments each object. SAM 3D <span class="cite">[<a href="#ref-1">1</a>]</span> builds the mesh from one RGB photo and the LiDAR point map. FoundationPose++ <span class="cite">[<a href="#ref-3">3</a>]</span> and MoSE3 <span class="cite">[<a href="#ref-9">9</a>]</span> track the objects through the video.</p>
+</div>
+<figure class="pfig"><img src="files/media/fig/tracking.png" alt="The tracking pipeline" loading="lazy"><figcaption>We use RGB + LiDAR for tracking objects and the probe, then CEM for fitting <i>&theta;</i>.</figcaption></figure>
+</div>
+
+<div class="step">
+<div>
+<h3><b>3</b>Identify</h3>
+<p>The recorded forces are replayed at the measured contact points in a JAX <span class="cite">[<a href="#ref-10">10</a>]</span> rigid-body simulator.</p>
+<p>A CEM <span class="cite">[<a href="#ref-11">11</a>]</span> search fits each object&#x27;s mass distribution and friction map, or each joint&#x27;s friction and damping, until the simulated motion matches the tracked motion.</p>
+<div class="eq"><small>Sliding object</small><i>M</i>(<i>&rho;</i>) <i>q&#776;</i> = <i>J</i>(<i>q</i>, <i>p</i>)<sup>&#8868;</sup> <i>f</i> <i>a</i> &minus; <i>h</i>(<i>q</i>, <i>q&#775;</i>; <i>&mu;</i>, <i>b</i>)</div>
+<div class="eq"><small>Articulated part</small><i>I</i> <i>q&#776;</i> = <i>&tau;</i><sub>probe</sub> + <i>&tau;</i><sub>g</sub>(<i>q</i>) &minus; <i>c</i> <i>q&#775;</i> &minus; <i>&tau;</i><sub>f</sub></div>
+</div>
+<figure class="pfig"><img src="files/media/fig/physics.png" alt="The contact models" loading="lazy"><figcaption>Friction and normal force on the sliding object is modeled as 32 normal and tangential springs.</figcaption></figure>
+</div>
+
+<div class="step">
+<div>
+<h3><b>4</b>Use</h3>
+<p>Robots plan on the resulting assets in the MuJoCo <span class="cite">[<a href="#ref-12">12</a>]</span> simulator and execute on the real objects.</p>
+<p>For multi-object scenes, we also rebuild the whole scene in simulation from one RGB + LiDAR capture, with an extension of REST3D <span class="cite">[<a href="#ref-7">7</a>]</span>.</p>
+</div>
+<figure class="pfig"><img src="files/media/fig/scenes.png" alt="The scene reconstruction steps" loading="lazy"><figcaption>From one RGB + LiDAR capture, a VLM agent segments the objects, places our <span class="pb">PokeBot</span> assets in the scene, and rebuilds a clean model in Blender.</figcaption></figure>
+</div>
+</section>
+
+<section id="results">
+<h2>Results</h2>
+<p class="lead">Median held-out error in mm, lower is better.</p>
+<figure class="chartfig">
+<div class="vbox" id="vb">
+<div class="vb-top"><div class="vb-seg" role="group" aria-label="Group shown"></div><div class="vb-legend" aria-label="Models"></div></div>
+<div class="vb-plot"></div>
+<p class="vb-note"></p>
+<div class="vb-tip" role="status"></div>
+<noscript><img src="files/media/fig/vlm_bars.png" alt="Bar charts of the held-out error of PokeBot, a simulator asset library and five VLM guesses" style="width:100%;height:auto"></noscript>
+</div>
+<script type="application/json" id="vb-data">{"order":["fit","lib","opus","fable","gem","gpt","ast"],"models":{"fit":{"n":"PokeBot","c":"#3D6FB6"},"lib":{"n":"MolmoSpaces","c":"#BDBDBD"},"opus":{"n":"Claude Opus 5.5","c":"#E08214","logo":"anthropic"},"fable":{"n":"Claude Fable 5.2","c":"#FDB863","logo":"anthropic"},"gem":{"n":"Gemini 4 Carbon","c":"#807DBA","logo":"googlegemini"},"gpt":{"n":"GPT 5.6 Sol","c":"#238B45","logo":"openai"},"ast":{"n":"GPT 6 Astra","c":"#A1D99B","logo":"openai"}},"groups":["Sliding","Articulated","All"],"panels":[{"id":"a","title":"(a) Simulator asset library","short":"asset library","models":["fit","lib"]},{"id":"b","title":"(b) VLM guess from one photo","short":"one photo","models":["fit","opus","fable","gem","gpt","ast"]},{"id":"c","title":"(c) VLM guess from poke video","short":"poke video","models":["fit","opus","fable","gem","gpt","ast"]}],"v":{"a":{"Sliding":{"fit":25.7,"lib":50.2},"Articulated":{"fit":11.1,"lib":102.5},"All":{"fit":20.3,"lib":63.0}},"b":{"Sliding":{"fit":25.0,"opus":39.4,"fable":56.7,"gem":40.3,"gpt":36.2,"ast":45.5},"Articulated":{"fit":12.3,"opus":58.2,"fable":54.2,"gem":54.7,"gpt":89.4,"ast":78.0},"All":{"fit":20.4,"opus":56.1,"fable":56.7,"gem":51.9,"gpt":56.1,"ast":61.6}},"c":{"Sliding":{"fit":24.7,"opus":47.6,"fable":46.3,"gem":57.0,"gpt":45.5,"ast":64.8},"Articulated":{"fit":8.6,"opus":77.1,"fable":44.2,"gem":54.6,"gpt":84.9,"ast":77.1},"All":{"fit":19.5,"opus":57.0,"fable":46.3,"gem":54.6,"gpt":62.3,"ast":70.2}}},"logos":{"anthropic":"M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z","googlegemini":"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81","openai":"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"}}</script>
+<figcaption>Held-out error of <span class="pb">PokeBot</span> against a simulator asset library (MolmoSpaces <span class="cite">[<a href="#ref-13">13</a>]</span>) and five VLM guesses (Claude Opus 5.5 <span class="cite">[<a href="#ref-14">14</a>]</span>, Claude Fable 5.2 <span class="cite">[<a href="#ref-15">15</a>]</span>, Gemini 4 Carbon <span class="cite">[<a href="#ref-16">16</a>]</span>, GPT 5.6 Sol <span class="cite">[<a href="#ref-17">17</a>]</span> and GPT 6 Astra <span class="cite">[<a href="#ref-18">18</a>]</span>).</figcaption>
+</figure>
+<p style="margin-top: var(--s2)">Across 404 held-out pokes on 35 objects and articulated parts, the fitted twins cut the unseen interaction motion error by at least 58% compared with assets whose physics come from VLM guesses. <span class="pb">PokeBot</span> predicts held-out pokes with a median error of 20.4 mm, against 51.9 mm to 61.6 mm for the five VLMs.</p>
+</section>
+
+<section id="objects">
+<h2>Objects</h2>
+<p class="lead">Select an object to see how <span class="pb">PokeBot</span> turns it into a simulator-ready asset.</p>
+<div class="grid tiles">
+<a class="tile" href="files/objects/apple_keyboard.html"><img src="files/media/tiles/apple_keyboard.jpg" alt="" loading="lazy"><b>Apple keyboard</b></a>
+<a class="tile" href="files/objects/jlcpcb_box.html"><img src="files/media/tiles/jlcpcb_box.jpg" alt="" loading="lazy"><b>JLCPCB box</b></a>
+<a class="tile" href="files/objects/pla_box_ur_desk.html"><img src="files/media/tiles/pla_box_ur_desk.jpg" alt="" loading="lazy"><b>PLA box</b></a>
+<a class="tile" href="files/objects/kitchen_drawer_top.html"><img src="files/media/tiles/kitchen_drawer_top.jpg" alt="" loading="lazy"><b>Kitchen drawer, top left</b></a>
+<a class="tile" href="files/objects/grey_shoe.html"><img src="files/media/tiles/grey_shoe.jpg" alt="" loading="lazy"><b>Grey shoe</b></a>
+<a class="tile" href="files/objects/drawer_l1.html"><img src="files/media/tiles/drawer_l1.jpg" alt="" loading="lazy"><b>Desk drawer, left top</b></a>
+<a class="tile" href="files/objects/brown_shoe.html"><img src="files/media/tiles/brown_shoe.jpg" alt="" loading="lazy"><b>Brown shoe</b></a>
+<a class="tile" href="files/objects/tool_case.html"><img src="files/media/tiles/tool_case.jpg" alt="" loading="lazy"><b>Tool case</b></a>
+<a class="tile" href="files/objects/hammer.html"><img src="files/media/tiles/hammer.jpg" alt="" loading="lazy"><b>Hammer</b></a>
+<a class="tile" href="files/objects/drawer_c1.html"><img src="files/media/tiles/drawer_c1.jpg" alt="" loading="lazy"><b>Desk drawer, middle</b></a>
+<a class="tile" href="files/objects/drawer_l2.html"><img src="files/media/tiles/drawer_l2.jpg" alt="" loading="lazy"><b>Desk drawer, left middle</b></a>
+<a class="tile" href="files/objects/drawer_l3.html"><img src="files/media/tiles/drawer_l3.jpg" alt="" loading="lazy"><b>Desk drawer, left bottom</b></a>
+<a class="tile" href="files/objects/drawer_r1.html"><img src="files/media/tiles/drawer_r1.jpg" alt="" loading="lazy"><b>Desk drawer, right top</b></a>
+<a class="tile" href="files/objects/drawer_r2.html"><img src="files/media/tiles/drawer_r2.jpg" alt="" loading="lazy"><b>Desk drawer, right middle</b></a>
+<a class="tile" href="files/objects/drawer_r3.html"><img src="files/media/tiles/drawer_r3.jpg" alt="" loading="lazy"><b>Desk drawer, right bottom</b></a>
+<a class="tile" href="files/objects/kitchen_drawer_bottom.html"><img src="files/media/tiles/kitchen_drawer_bottom.jpg" alt="" loading="lazy"><b>Kitchen drawer, left bottom</b></a>
+<a class="tile" href="files/objects/cabinet_door.html"><img src="files/media/tiles/cabinet_door.jpg" alt="" loading="lazy"><b>Cabinet door</b></a>
+<a class="tile" href="files/objects/microwave_door.html"><img src="files/media/tiles/microwave_door.jpg" alt="" loading="lazy"><b>Microwave door</b></a>
+<a class="tile" href="files/objects/microwave_free_swing.html"><img src="files/media/tiles/microwave_free_swing.jpg" alt="" loading="lazy"><b>Microwave door, free swing</b></a>
+<a class="tile" href="files/objects/macbook.html"><img src="files/media/tiles/macbook.jpg" alt="" loading="lazy"><b>MacBook lid</b></a>
+<a class="tile" href="files/objects/monitor.html"><img src="files/media/tiles/monitor.jpg" alt="" loading="lazy"><b>Desk monitor</b></a>
+<a class="tile" href="files/objects/pla_filament_box.html"><img src="files/media/tiles/pla_filament_box.jpg" alt="" loading="lazy"><b>Filament box</b></a>
+<a class="tile" href="files/objects/stack_of_books.html"><img src="files/media/tiles/stack_of_books.jpg" alt="" loading="lazy"><b>Stack of books</b></a>
+<a class="tile" href="files/objects/barbecue_bottle.html"><img src="files/media/tiles/barbecue_bottle.jpg" alt="" loading="lazy"><b>Barbecue bottle</b></a>
+<a class="tile" href="files/objects/keyboard_yam_desk.html"><img src="files/media/tiles/keyboard_yam_desk.jpg" alt="" loading="lazy"><b>Mechanical keyboard (wood)</b></a>
+<a class="tile" href="files/objects/charging_deck.html"><img src="files/media/tiles/charging_deck.jpg" alt="" loading="lazy"><b>Charging deck</b></a>
+<a class="tile" href="files/objects/headphone_case.html"><img src="files/media/tiles/headphone_case.jpg" alt="" loading="lazy"><b>Headphone case</b></a>
+<a class="tile" href="files/objects/laptop_on_stands.html"><img src="files/media/tiles/laptop_on_stands.jpg" alt="" loading="lazy"><b>Laptop on stands</b></a>
+<a class="tile" href="files/objects/macbook_yam_table.html"><img src="files/media/tiles/macbook_yam_table.jpg" alt="" loading="lazy"><b>MacBook (wood)</b></a>
+<a class="tile" href="files/objects/macbook.html"><img src="files/media/tiles/macbook.jpg" alt="" loading="lazy"><b>MacBook base</b></a>
+<a class="tile" href="files/objects/scissors.html"><img src="files/media/tiles/scissors.jpg" alt="" loading="lazy"><b>Scissors</b></a>
+<a class="tile" href="files/objects/mech_keyboard.html"><img src="files/media/tiles/mech_keyboard.jpg" alt="" loading="lazy"><b>Mechanical keyboard</b></a>
+<a class="tile" href="files/objects/tape.html"><img src="files/media/tiles/tape.jpg" alt="" loading="lazy"><b>3M tape</b></a>
+<a class="tile" href="files/objects/toolbox.html"><img src="files/media/tiles/toolbox.jpg" alt="" loading="lazy"><b>Toolbox</b></a>
+<a class="tile" href="files/objects/heavy_box.html"><img src="files/media/tiles/heavy_box.jpg" alt="" loading="lazy"><b>Heavy box</b></a>
+</div>
+</section>
+
+<section id="robot">
+<h2>Robot trials</h2>
+<p>We validate <span class="pb">PokeBot</span> assets by using them to plan real-world robot tasks in simulation, then deploying the plans on real robots.</p>
+
+<h3 class="group">UR5 strikes</h3>
+<p>A UR5 strikes an object so that it slides to a target. We plan the strike speed in simulation on the <span class="pb">PokeBot</span> asset.</p>
+<div class="rrow" style="grid-template-columns: 2.4427fr 3.1068fr">
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r1.jpg" src="files/media/robot/r1.mp4" style="aspect-ratio: 2.4427"></video><figcaption>One strike. Left: real robot. Right: the same strike in the PokeBot simulation.</figcaption></figure>
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r2.jpg" src="files/media/robot/r2.mp4" style="aspect-ratio: 3.1068"></video><figcaption>A strike closes a microwave door. Left: PokeBot simulation. Right: all 4 real strikes.</figcaption></figure>
+</div>
+<div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
+
+<h3 class="group">YAM pushes with a learned policy</h3>
+<p>We run a vision-language-action (VLA) policy, MolmoAct2 <span class="cite">[<a href="#ref-19">19</a>]</span>, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
+<div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/contact_story.jpg" src="files/media/robot/contact_story.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>The box task and the monitor task</figcaption></figure></div>
+<div class="rrow" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_box.jpg" src="files/media/robot/wall_box.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 box pushes. Each column is one added push force.</figcaption></figure><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_monitor.jpg" src="files/media/robot/wall_monitor.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 monitor pushes. Each column is one added downward force.</figcaption></figure></div>
+
+<h3 class="group">YAM retargeting</h3>
+<p>We retarget a human demonstration by planning entirely in simulation on <span class="pb">PokeBot</span> assets and then deploying zero-shot on two YAM arms.</p>
+<div class="rrow" style="grid-template-columns: 3.4122fr">
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r7.jpg" src="files/media/robot/r7.mp4" style="aspect-ratio: 3.4122"></video><figcaption>Left: human demonstration. Right: two YAM arms copy it with 16 pushes planned in simulation.</figcaption></figure>
+</div>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ol class="refs">
+<li id="ref-1">SAM 3D Team et al. SAM 3D: 3Dfy Anything in Images. Preprint, 2025.</li>
+<li id="ref-2">Qiuhong Shen, Xingyi Yang, Xinchao Wang. Anything-3D: Towards Single-view Anything Reconstruction in the Wild. Preprint, 2023.</li>
+<li id="ref-3">FoundationPose++ Contributors. FoundationPose++: Simple Tricks Boost FoundationPose Performance in High-Dynamic Scenes. GitHub repository, 2025.</li>
+<li id="ref-4">Tim Engelbracht et al. ForceTwin: Physics-informed Digital Twins for Robotic Manipulation from Instrumented Human Interaction. Preprint, 2026.</li>
+<li id="ref-5">Kuan-Ting Yu, Maria Bauza, Nima Fazeli, Alberto Rodriguez. More than a Million Ways to Be Pushed: A High-Fidelity Experimental Dataset of Planar Pushing. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2016.</li>
+<li id="ref-6">Nicholas Pfaff et al. Scalable Real2Sim: Physics-Aware Asset Generation Via Robotic Pick-and-Place Setups. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2025.</li>
+<li id="ref-7">Xiaoxuan Ma et al. REST3D: Reconstructing Physically Stable 3D Scenes from a Single Image. SIGGRAPH Asia 2026 Conference Papers, 2026.</li>
+<li id="ref-8">Nicolas Carion et al. SAM 3: Segment Anything with Concepts. International Conference on Learning Representations (ICLR), 2026.</li>
+<li id="ref-9">Jiahuan Cheng et al. MoSE3: Learning World-Space SE(3) at Every Pixel. Advances in Neural Information Processing Systems (NeurIPS), 2026.</li>
+<li id="ref-10">James Bradbury et al. JAX: Composable Transformations of Python+NumPy Programs. 2018.</li>
+<li id="ref-11">Reuven Y. Rubinstein, Dirk P. Kroese. The Cross-Entropy Method: A Unified Approach to Combinatorial Optimization, Monte-Carlo Simulation, and Machine Learning. Springer, 2004.</li>
+<li id="ref-12">Emanuel Todorov, Tom Erez, Yuval Tassa. MuJoCo: A Physics Engine for Model-Based Control. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2012.</li>
+<li id="ref-13">Yejin Kim et al. MolmoSpaces: A Large-Scale Open Ecosystem for Robot Navigation and Manipulation. Preprint, 2026.</li>
+<li id="ref-14">Anthropic. Introducing Claude Opus 5.5. 2026.</li>
+<li id="ref-15">Anthropic. Claude Fable 5.2 and Claude Mythos 5.2. 2026.</li>
+<li id="ref-16">Google. Gemini 4 Carbon: Our next frontier model. 2026.</li>
+<li id="ref-17">OpenAI. Previewing GPT-5.6 Sol. 2026.</li>
+<li id="ref-18">OpenAI. GPT-6 Astra: A new generation of intelligence. 2026.</li>
+<li id="ref-19">Haoquan Fang et al. MolmoAct2: Action Reasoning Models for Real-world Deployment. Preprint, 2026.</li>
+</ol>
+</section>
+
+</main>
+<script>
+(function () {
+  var vids = document.querySelectorAll("video[data-auto]");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+      });
+    }, { threshold: 0.25, rootMargin: "120px 0px" });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById("vb");
+  if (!root) return;
+  var D = JSON.parse(document.getElementById("vb-data").textContent);
+  var box = root.querySelector(".vb-plot"), tip = root.querySelector(".vb-tip"), legend = root.querySelector(".vb-legend"), seg = root.querySelector(".vb-seg"), note = root.querySelector(".vb-note");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var st = { group: null, lock: null, lh: null, bar: null, revealed: reduce || !("IntersectionObserver" in window) };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+
+  function logoSvg(m, size, x, y) {
+    var n = D.models[m].logo; if (!n) return "";
+    return '<svg class="lg" x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="' + D.logos[n] + '"/></svg>';
+  }
+  seg.innerHTML = ["Overview", "All", "Sliding", "Articulated"].map(function (g) { return '<button type="button" aria-pressed="' + (g === "Overview" ? "true" : "false") + '" data-g="' + g + '">' + g + "</button>"; }).join("");
+  legend.innerHTML = D.order.map(function (m) { return '<button type="button" aria-pressed="false" data-m="' + m + '"><i style="background:' + D.models[m].c + '"></i>' + logoSvg(m, 14, 0, 0) + esc(D.models[m].n) + "</button>"; }).join("");
+
+  function render() {
+    var W = Math.max(300, Math.floor(box.clientWidth));
+    var single = !!st.group, gl = single ? [st.group] : D.groups, stacked = W < 720, P = D.panels;
+    var TOP = 34, PH = stacked ? 190 : 230, BOT = 30, YMAX = single ? 125 : 110, PB = single ? 0.8 : 0.9, GG = 1.0, LAB = 22, ML = 44, BG = single ? (stacked ? 0.45 : 0.3) : 0;
+    var MIN = single ? 0 : 70;
+    var wn = function (n) { return n + (n - 1) * BG + PB; };
+    var slotU = function (n) { return single ? wn(n) + 1.2 : wn(n) + GG; };
+    var u;
+    if (stacked) {
+      u = Math.min((W - ML - LAB - 6) / (slotU(6) * gl.length), single ? 60 : 34);
+    } else {
+      var calc = function (aFixed) {
+        var fixed = ML * 3 + LAB + 28 + 6, units = 0;
+        P.forEach(function (p, i) { var s = slotU(p.models.length) * gl.length; if (i === 0 && aFixed) fixed += MIN * gl.length; else units += s; });
+        return (W - fixed) / units;
+      };
+      u = calc(false);
+      if (MIN && slotU(2) * u < MIN) u = calc(true);
+      u = Math.min(u, single ? 60 : 34);
+    }
+    var out = [], x = 0, y = 0, ys = PH / YMAX;
+    var pitch = u * (1 + BG);
+    var LGS = Math.min(single ? 20 : 16, Math.floor(u - 2)), showLg = LGS >= 10; if (!showLg) LGS = 0;
+    var LGH = showLg ? LGS + 6 : 0; BOT += LGH; st.logos = showLg;
+    var fsV = Math.max(9, Math.min(14, Math.floor((single ? pitch - 3 : u * (1 + 2 * Math.min(PB, GG)) - 4) / 2.3)));
+    var fsP = Math.max(9, Math.min(14, Math.floor((pitch - 3) / 3.3)));
+    P.forEach(function (p, pi) {
+      var n = p.models.length, lab = (!stacked && pi > 0) ? 0 : LAB, ml = ML + lab;
+      var slot = Math.max(slotU(n) * u, pi === 0 ? MIN : 0), pw = slot * gl.length, px = x + ml, base = y + TOP + PH;
+      out.push('<text class="pt" x="' + (px + pw / 2) + '" y="' + (y + 18) + '" text-anchor="middle">' + esc(p.title) + "</text>");
+      [0, 25, 50, 75, 100].forEach(function (t) {
+        var yy = base - t * ys;
+        out.push('<line class="' + (t ? "gr" : "ax") + '" x1="' + px + '" x2="' + (px + pw) + '" y1="' + yy + '" y2="' + yy + '"/>');
+        out.push('<text class="tk" x="' + (px - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + t + "</text>");
+      });
+      out.push('<line class="ax" x1="' + px + '" x2="' + px + '" y1="' + (y + TOP) + '" y2="' + base + '"/>');
+      if (lab) out.push('<text class="yl" transform="translate(' + (x + 12) + " " + (y + TOP + PH / 2) + ') rotate(-90)" text-anchor="middle">Median held-out error (mm)</text>');
+      gl.forEach(function (g, gi) {
+        var sx = px + gi * slot, pad = (slot - wn(n) * u) / 2, pbv = D.v[p.id][g].fit, fitTop = base - pbv * ys, lastR = sx;
+        p.models.forEach(function (m, j) {
+          var v = D.v[p.id][g][m], bx = sx + pad + j * u * (1 + BG) + (j > 0 ? PB * u : 0), h = v * ys, by = base - h, c = bx + u / 2;
+          var lbl = "";
+          if (single) {
+            lbl += '<text class="vl" style="font-size:' + fsV + 'px" x="' + c + '" y="' + (by - 5) + '" text-anchor="middle">' + v.toFixed(1) + "</text>";
+            if (m !== "fit") lbl += '<text class="vl rd" style="font-size:' + fsP + 'px" x="' + c + '" y="' + (by - fsV - 9) + '" text-anchor="middle">−' + Math.round((v - pbv) / v * 100) + "%</text>";
+          } else if (m === "fit") {
+            lbl += '<text class="vl" style="font-size:' + fsV + 'px" x="' + c + '" y="' + (by - 9) + '" text-anchor="middle">' + v.toFixed(1) + "</text>";
+          }
+          var lg = showLg ? logoSvg(m, LGS, c - LGS / 2, base + 5) : "";
+          out.push('<g class="b" tabindex="-1" role="img" aria-label="' + esc(D.models[m].n + ", " + g + ", " + p.short + ", " + v.toFixed(1) + " mm") + '" data-m="' + m + '" data-p="' + p.id + '" data-g="' + g + '" data-v="' + v.toFixed(1) + '">' +
+            '<rect class="hit" x="' + bx + '" y="' + (y + TOP) + '" width="' + u + '" height="' + (PH + LGH) + '"/>' +
+            '<rect class="bar" x="' + bx + '" y="' + by + '" width="' + u + '" height="' + h + '" fill="' + D.models[m].c + '"/>' + lbl + lg + "</g>");
+          lastR = bx + u;
+        });
+        if (!single) out.push('<line class="dash" x1="' + (sx + pad + u) + '" x2="' + lastR + '" y1="' + fitTop + '" y2="' + fitTop + '"/>');
+        out.push('<text class="gl" x="' + (sx + slot / 2) + '" y="' + (base + LGH + 20) + '" text-anchor="middle">' + g + "</text>");
+      });
+      if (stacked) y += TOP + PH + BOT + 16; else x += ml + pw + 14;
+    });
+    var H = stacked ? y - 16 : TOP + PH + BOT;
+    box.innerHTML = '<svg class="' + (st.revealed ? "" : "pre") + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="Median held-out error of PokeBot, a simulator asset library and five VLM guesses">' + out.join("") + '<g class="top"></g></svg>';
+    var first = box.querySelector(".b"); if (first) first.setAttribute("tabindex", "0");
+    st.bar = null; tip.classList.remove("on");
+    note.textContent = single ? "Percent is the error reduction of PokeBot against that model." : "";
+    apply();
+  }
+
+  function apply() {
+    var svg = box.firstChild; if (!svg) return;
+    var bars = svg.querySelectorAll(".b"), m = st.lh || st.lock, on = null;
+    if (st.bar) on = function (b) { return b === st.bar; };
+    else if (m) on = function (b) { return b.getAttribute("data-m") === m; };
+    Array.prototype.forEach.call(bars, function (b) { b.classList.toggle("on", !!on && on(b)); });
+    svg.classList.toggle("dim", !!on);
+    var top = svg.querySelector(".top"); top.innerHTML = "";
+    if (st.bar) { var c = st.bar.cloneNode(true); c.removeAttribute("tabindex"); c.removeAttribute("role"); c.removeAttribute("aria-label"); c.setAttribute("class", "raised"); top.appendChild(c); }
+    var cur = st.bar ? st.bar.getAttribute("data-m") : null;
+    Array.prototype.forEach.call(legend.querySelectorAll("button"), function (bt) {
+      var k = bt.getAttribute("data-m");
+      bt.classList.toggle("hot", k === st.lh || k === st.lock || k === cur);
+      bt.setAttribute("aria-pressed", k === st.lock ? "true" : "false");
+    });
+  }
+
+  function showTip(b) {
+    var rr = root.getBoundingClientRect(), br = b.querySelector(".bar").getBoundingClientRect();
+    var m = b.getAttribute("data-m"), p = D.panels.filter(function (q) { return q.id === b.getAttribute("data-p"); })[0];
+    tip.innerHTML = "<b>" + esc(D.models[m].n) + "</b><br>" + b.getAttribute("data-v") + " mm, " + b.getAttribute("data-g") + ", " + esc(p.short);
+    tip.classList.add("on");
+    var cx = br.left - rr.left + br.width / 2, tw = tip.offsetWidth;
+    var lift = st.group ? 46 : (m === "fit" ? 26 : 8);
+    tip.style.left = Math.min(Math.max(cx, tw / 2 + 4), rr.width - tw / 2 - 4) + "px";
+    tip.style.top = Math.max(br.top - rr.top - lift, tip.offsetHeight + 4) + "px";
+  }
+  function setBar(b) { st.bar = b; apply(); showTip(b); }
+  function clearBar() { if (!st.bar) return; st.bar = null; tip.classList.remove("on"); apply(); }
+  function barOf(e) { var t = e.target; return t && t.closest ? t.closest(".b") : null; }
+
+  box.addEventListener("pointerover", function (e) { var b = barOf(e); if (b) setBar(b); });
+  box.addEventListener("pointerout", function (e) { if (e.pointerType === "touch") return; var b = barOf(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) clearBar(); });
+  box.addEventListener("click", function (e) { var b = barOf(e); if (b) setBar(b); else clearBar(); });
+  box.addEventListener("focusin", function (e) { var b = barOf(e); if (b) setBar(b); });
+  box.addEventListener("focusout", function (e) { if (barOf(e)) clearBar(); });
+  box.addEventListener("keydown", function (e) {
+    var b = barOf(e); if (!b) return;
+    var k = e.key, d = (k === "ArrowRight" || k === "ArrowDown") ? 1 : (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 0;
+    if (!d) return;
+    var all = Array.prototype.slice.call(box.querySelectorAll(".b")), i = all.indexOf(b) + d;
+    if (i < 0 || i >= all.length) return;
+    e.preventDefault(); b.setAttribute("tabindex", "-1"); all[i].setAttribute("tabindex", "0"); all[i].focus();
+  });
+  document.addEventListener("click", function (e) { if (!root.contains(e.target)) clearBar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { st.lock = null; clearBar(); apply(); } });
+
+  legend.addEventListener("pointerover", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && e.pointerType !== "touch") { st.lh = b.getAttribute("data-m"); apply(); } });
+  legend.addEventListener("pointerout", function (e) { if (st.lh) { st.lh = null; apply(); } });
+  legend.addEventListener("focusin", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { st.lh = b.getAttribute("data-m"); apply(); } });
+  legend.addEventListener("focusout", function () { st.lh = null; apply(); });
+  legend.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    var m = b.getAttribute("data-m"); st.lock = (st.lock === m) ? null : m; apply();
+  });
+  seg.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    var g = b.getAttribute("data-g"); st.group = (g === "Overview") ? null : g;
+    Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-g") === (st.group || "Overview") ? "true" : "false"); });
+    render();
+  });
+
+  render();
+  var rt = null;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(render, 120); });
+  if (!st.revealed) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.disconnect(); st.revealed = true;
+        var svg = box.firstChild; if (svg) { svg.getBoundingClientRect(); svg.classList.remove("pre"); }
+      });
+    }, { threshold: 0.3 });
+    io.observe(box);
+  }
+})();
+</script>
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DEFAULT_DATA = null;
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function json(id) { return JSON.parse(document.getElementById(id).textContent); }
+  function logoSvg(L, key, size, x, y) {
+    if (!key) return "";
+    return '<svg class="lg" x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="' + L[key] + '"/></svg>';
+  }
+  function tipShow(root, tip, html, cx, top) {
+    var rr = root.getBoundingClientRect();
+    tip.innerHTML = html; tip.classList.add("on");
+    var tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(cx - rr.left, tw / 2 + 4), rr.width - tw / 2 - 4) + "px";
+    tip.style.top = Math.max(top - rr.top, tip.offsetHeight + 4) + "px";
+  }
+  function reveal(box, st) {
+    if (st.revealed) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.disconnect(); st.revealed = true;
+        var svg = box.querySelector("svg"); if (svg) { svg.getBoundingClientRect(); svg.classList.remove("pre"); }
+      });
+    }, { threshold: 0.3 });
+    io.observe(box);
+  }
+
+  function bars(cfg) {
+    var root = document.getElementById(cfg.id); if (!root) return;
+    var D = json(cfg.id + "-data"), L = json("vb-data").logos;
+    var box = root.querySelector(".vb-plot"), tip = root.querySelector(".vb-tip"), legend = root.querySelector(".vb-legend"), seg = root.querySelector(".vb-seg"), note = root.querySelector(".vb-note");
+    var st = { group: cfg.overview ? null : cfg.views[0], lock: null, lh: null, bar: null, revealed: reduce || !("IntersectionObserver" in window) };
+    var views = (cfg.overview ? ["Overview"] : []).concat(cfg.views);
+    seg.innerHTML = views.map(function (g) { return '<button type="button" aria-pressed="' + ((st.group || "Overview") === g ? "true" : "false") + '" data-g="' + esc(g) + '">' + esc(g) + "</button>"; }).join("");
+    legend.innerHTML = D.order.map(function (m) { return '<button type="button" aria-pressed="false" data-m="' + m + '"><i style="background:' + D.models[m].c + '"></i>' + logoSvg(L, D.models[m].logo, 14, 0, 0) + esc(D.models[m].n) + "</button>"; }).join("") +
+      (cfg.ref ? '<span class="vb-ref"><i></i>' + esc(cfg.ref.label) + "</span>" : "");
+    function render() {
+      var W = Math.max(300, Math.floor(box.clientWidth));
+      var single = !!st.group, gl = single ? [st.group] : D.groups, stacked = W < 720, P = D.panels;
+      var TOP = 34, PH = stacked ? 190 : 230, BOT = 30, YMAX = single ? cfg.ymaxS : cfg.ymax, PB = single ? 0.8 : 0.9, GG = 1.0, LAB = 22, ML = 44, BG = single ? (stacked ? 0.45 : 0.3) : 0;
+      var wn = function (n) { return n + (n - 1) * BG + PB; };
+      var slotU = function (n) { return single ? wn(n) + 1.2 : wn(n) + GG; };
+      var u;
+      var nmax = Math.max.apply(null, P.map(function (p) { return p.models.length; }));
+      if (stacked) u = Math.min((W - ML - LAB - 6) / (slotU(nmax) * gl.length), cfg.ucapS || (single ? 60 : 34));
+      else {
+        var fixed = ML * P.length + LAB + 14 * (P.length - 1) + 6, units = 0;
+        P.forEach(function (p) { units += slotU(p.models.length) * gl.length; });
+        u = Math.min((W - fixed) / units, cfg.ucapS || (single ? 60 : 34));
+      }
+      var ys = PH / YMAX, pitch = u * (1 + BG);
+      var fsV = Math.max(9, Math.min(14, Math.floor((single ? pitch - 3 : u * (1 + 2 * Math.min(PB, GG)) - 4) / 2.3)));
+      var fsP = Math.max(9, Math.min(14, Math.floor((pitch - 3) / 3.3)));
+      var LGS = Math.min(single ? 20 : 16, Math.floor(u - 2)), showLg = LGS >= 10; if (!showLg) LGS = 0;
+      var LGH = showLg ? LGS + 6 : 0; BOT += LGH;
+      var out = [], x = 0, y = 0;
+      P.forEach(function (p, pi) {
+        var n = p.models.length, lab = (!stacked && pi > 0) ? 0 : LAB, ml = ML + lab;
+        var slot = slotU(n) * u, pw = slot * gl.length, px = x + ml, base = y + TOP + PH;
+        out.push('<text class="pt" x="' + (px + pw / 2) + '" y="' + (y + 18) + '" text-anchor="middle">' + esc(p.title) + "</text>");
+        cfg.ticks.forEach(function (t) {
+          var yy = base - t * ys;
+          out.push('<line class="' + (t ? "gr" : "ax") + '" x1="' + px + '" x2="' + (px + pw) + '" y1="' + yy + '" y2="' + yy + '"/>');
+          out.push('<text class="tk" x="' + (px - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + t + "</text>");
+        });
+        out.push('<line class="ax" x1="' + px + '" x2="' + px + '" y1="' + (y + TOP) + '" y2="' + base + '"/>');
+        if (lab) out.push('<text class="yl" transform="translate(' + (x + 12) + " " + (y + TOP + PH / 2) + ') rotate(-90)" text-anchor="middle">' + esc(cfg.ylabel) + "</text>");
+        if (cfg.ref && single) out.push('<line class="refline" x1="' + px + '" x2="' + (px + pw) + '" y1="' + (base - cfg.ref.value * ys) + '" y2="' + (base - cfg.ref.value * ys) + '"/>');
+        gl.forEach(function (g, gi) {
+          var sx = px + gi * slot, pad = (slot - wn(n) * u) / 2, pbv = D.v[p.id][g].fit, fitTop = base - pbv * ys, lastR = sx;
+          p.models.forEach(function (m, j) {
+            var v = D.v[p.id][g][m], bx = sx + pad + j * u * (1 + BG) + (j > 0 ? PB * u : 0), h = v * ys, by = base - h, c = bx + u / 2, lbl = "";
+            if (single) {
+              lbl += '<text class="vl" style="font-size:' + fsV + 'px" x="' + c + '" y="' + (by - 5) + '" text-anchor="middle">' + v.toFixed(1) + "</text>";
+              if (cfg.pct && m !== "fit") lbl += '<text class="vl rd" style="font-size:' + fsP + 'px" x="' + c + '" y="' + (by - fsV - 9) + '" text-anchor="middle">−' + Math.round((v - pbv) / v * 100) + "%</text>";
+            } else if (m === "fit") {
+              lbl += '<text class="vl" style="font-size:' + fsV + 'px" x="' + c + '" y="' + (by - 9) + '" text-anchor="middle">' + v.toFixed(1) + "</text>";
+            }
+            var lg = showLg ? logoSvg(L, D.models[m].logo, LGS, c - LGS / 2, base + 5) : "";
+            out.push('<g class="b" tabindex="-1" role="img" aria-label="' + esc(D.models[m].n + ", " + g + ", " + p.short + ", " + v.toFixed(1) + " mm") + '" data-m="' + m + '" data-p="' + p.id + '" data-g="' + esc(g) + '" data-v="' + v.toFixed(1) + '">' +
+              '<rect class="hit" x="' + bx + '" y="' + (y + TOP) + '" width="' + u + '" height="' + (PH + LGH) + '"/>' +
+              '<rect class="bar" x="' + bx + '" y="' + by + '" width="' + u + '" height="' + h + '" fill="' + D.models[m].c + '"/>' + lbl + lg + "</g>");
+            lastR = bx + u;
+          });
+          if (!single) out.push('<line class="dash" x1="' + (sx + pad + u) + '" x2="' + lastR + '" y1="' + fitTop + '" y2="' + fitTop + '"/>');
+          out.push('<text class="gl" x="' + (sx + slot / 2) + '" y="' + (base + LGH + 20) + '" text-anchor="middle">' + esc(g) + "</text>");
+        });
+        if (stacked) y += TOP + PH + BOT + 16; else x += ml + pw + 14;
+      });
+      var H = stacked ? y - 16 : TOP + PH + BOT;
+      box.innerHTML = '<svg class="' + (st.revealed ? "" : "pre") + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="' + esc(cfg.label) + '">' + out.join("") + '<g class="top"></g></svg>';
+      var first = box.querySelector(".b"); if (first) first.setAttribute("tabindex", "0");
+      st.bar = null; tip.classList.remove("on");
+      note.textContent = (single && cfg.pct) ? "Percent is the error reduction of PokeBot against that model." : "";
+      apply();
+    }
+    function apply() {
+      var svg = box.firstChild; if (!svg) return;
+      var bs = svg.querySelectorAll(".b"), m = st.lh || st.lock, on = null;
+      if (st.bar) on = function (b) { return b === st.bar; };
+      else if (m) on = function (b) { return b.getAttribute("data-m") === m; };
+      Array.prototype.forEach.call(bs, function (b) { b.classList.toggle("on", !!on && on(b)); });
+      svg.classList.toggle("dim", !!on);
+      var top = svg.querySelector(".top"); top.innerHTML = "";
+      if (st.bar) { var c = st.bar.cloneNode(true); c.removeAttribute("tabindex"); c.removeAttribute("role"); c.removeAttribute("aria-label"); c.setAttribute("class", "raised"); top.appendChild(c); }
+      var cur = st.bar ? st.bar.getAttribute("data-m") : null;
+      Array.prototype.forEach.call(legend.querySelectorAll("button"), function (bt) {
+        var k = bt.getAttribute("data-m");
+        bt.classList.toggle("hot", k === st.lh || k === st.lock || k === cur);
+        bt.setAttribute("aria-pressed", k === st.lock ? "true" : "false");
+      });
+    }
+    function show(b) {
+      var br = b.querySelector(".bar").getBoundingClientRect(), m = b.getAttribute("data-m");
+      var p = D.panels.filter(function (q) { return q.id === b.getAttribute("data-p"); })[0];
+      tipShow(root, tip, "<b>" + esc(D.models[m].n) + "</b><br>" + b.getAttribute("data-v") + " mm, " + esc(b.getAttribute("data-g")) + ", " + esc(p.short), br.left + br.width / 2, br.top - (st.group ? 46 : (m === "fit" ? 26 : 8)));
+    }
+    function setBar(b) { st.bar = b; apply(); show(b); }
+    function clearBar() { if (!st.bar) return; st.bar = null; tip.classList.remove("on"); apply(); }
+    function barOf(e) { var t = e.target; return t && t.closest ? t.closest(".b") : null; }
+    box.addEventListener("pointerover", function (e) { var b = barOf(e); if (b) setBar(b); });
+    box.addEventListener("pointerout", function (e) { if (e.pointerType === "touch") return; var b = barOf(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) clearBar(); });
+    box.addEventListener("click", function (e) { var b = barOf(e); if (b) setBar(b); else clearBar(); });
+    box.addEventListener("focusin", function (e) { var b = barOf(e); if (b) setBar(b); });
+    box.addEventListener("focusout", function (e) { if (barOf(e)) clearBar(); });
+    box.addEventListener("keydown", function (e) {
+      var b = barOf(e); if (!b) return;
+      var k = e.key, d = (k === "ArrowRight" || k === "ArrowDown") ? 1 : (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 0;
+      if (!d) return;
+      var all = Array.prototype.slice.call(box.querySelectorAll(".b")), i = all.indexOf(b) + d;
+      if (i < 0 || i >= all.length) return;
+      e.preventDefault(); b.setAttribute("tabindex", "-1"); all[i].setAttribute("tabindex", "0"); all[i].focus();
+    });
+    document.addEventListener("click", function (e) { if (!root.contains(e.target)) clearBar(); });
+    legend.addEventListener("pointerover", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && e.pointerType !== "touch") { st.lh = b.getAttribute("data-m"); apply(); } });
+    legend.addEventListener("pointerout", function () { if (st.lh) { st.lh = null; apply(); } });
+    legend.addEventListener("focusin", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { st.lh = b.getAttribute("data-m"); apply(); } });
+    legend.addEventListener("focusout", function () { st.lh = null; apply(); });
+    legend.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      var m = b.getAttribute("data-m"); st.lock = (st.lock === m) ? null : m; apply();
+    });
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      var g = b.getAttribute("data-g"); st.group = (g === "Overview") ? null : g;
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-g") === (st.group || "Overview") ? "true" : "false"); });
+      render();
+    });
+    render();
+    var rt = null; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(render, 120); });
+    reveal(box, st);
+  }
+
+  function scatter(id) {
+    var root = document.getElementById(id); if (!root) return;
+    var D = json(id + "-data");
+    var box = root.querySelector(".vb-plot"), tip = root.querySelector(".vb-tip"), legend = root.querySelector(".vb-legend");
+    var st = { lock: null, lh: null, pt: null };
+    var SH = { hammer: "M0 -6a6 6 0 1 0 .01 0Z", box: "M-5.5 -5.5h11v11h-11Z", "tool case": "M0 -7L6.5 5h-13Z" };
+    legend.innerHTML = D.objects.map(function (o) { return '<button type="button" aria-pressed="false" data-m="' + esc(o.key) + '"><svg class="sw" width="14" height="14" viewBox="-8 -8 16 16"><path d="' + SH[o.key] + '"/></svg>' + esc(o.name) + "</button>"; }).join("") + '<span class="vb-ref"><i></i>Real slide equals target slide</span>';
+    function render() {
+      var W = Math.max(300, Math.floor(box.clientWidth)), H = W < 520 ? 300 : 340, ML = 52, MR = 12, MT = 12, MB = 56;
+      var pw = W - ML - MR, ph = H - MT - MB, X0 = 0, X1 = 1.5, Y1 = 2.2;
+      var sx = function (v) { return ML + (v - X0) / (X1 - X0) * pw; }, sy = function (v) { return MT + ph - v / Y1 * ph; };
+      var o = [];
+      [0, 1, 2].forEach(function (t) { o.push('<line class="' + (t ? "gr" : "ax") + '" x1="' + ML + '" x2="' + (ML + pw) + '" y1="' + sy(t) + '" y2="' + sy(t) + '"/><text class="tk" x="' + (ML - 6) + '" y="' + (sy(t) + 4) + '" text-anchor="end">' + t + "</text>"); });
+      o.push('<line class="ax" x1="' + ML + '" x2="' + ML + '" y1="' + MT + '" y2="' + (MT + ph) + '"/>');
+      [0.3, 0.6, 1.0, 1.3].forEach(function (t) { o.push('<line class="ax" x1="' + sx(t) + '" x2="' + sx(t) + '" y1="' + (MT + ph) + '" y2="' + (MT + ph + 4) + '"/><text class="tk" x="' + sx(t) + '" y="' + (MT + ph + 20) + '" text-anchor="middle">' + t.toFixed(1) + "</text>"); });
+      o.push('<text class="yl" transform="translate(14 ' + (MT + ph / 2) + ') rotate(-90)" text-anchor="middle">Real slide (body lengths)</text>');
+      o.push('<text class="xl" x="' + (ML + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">Target slide (body lengths)</text>');
+      o.push('<line class="refline" x1="' + sx(0) + '" y1="' + sy(0) + '" x2="' + sx(1.5) + '" y2="' + sy(1.5) + '"/>');
+      var off = { hammer: -0.03, box: 0, "tool case": 0.03 };
+      D.points.forEach(function (p, i) {
+        o.push('<g class="b" tabindex="' + (i ? -1 : 0) + '" role="img" aria-label="' + esc(p.name + ", target " + p.t.toFixed(1) + ", real " + p.r.toFixed(2) + " body lengths") + '" data-m="' + esc(p.o) + '" data-i="' + i + '"><circle class="hit" cx="' + sx(p.t + off[p.o]) + '" cy="' + sy(p.r) + '" r="12"/><path class="pt3" transform="translate(' + sx(p.t + off[p.o]) + " " + sy(p.r) + ')" d="' + SH[p.o] + '"/></g>');
+      });
+      o.push('<g class="top"></g>');
+      box.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="Real slide against target slide of the 28 UR5 strikes">' + o.join("") + "</svg>";
+      st.pt = null; tip.classList.remove("on"); apply();
+    }
+    function apply() {
+      var svg = box.firstChild; if (!svg) return;
+      var m = st.lh || st.lock, on = null;
+      if (st.pt) on = function (b) { return b === st.pt; }; else if (m) on = function (b) { return b.getAttribute("data-m") === m; };
+      Array.prototype.forEach.call(svg.querySelectorAll(".b"), function (b) { b.classList.toggle("on", !!on && on(b)); });
+      svg.classList.toggle("dim", !!on);
+      var cur = st.pt ? st.pt.getAttribute("data-m") : null;
+      Array.prototype.forEach.call(legend.querySelectorAll("button"), function (bt) { var k = bt.getAttribute("data-m"); bt.classList.toggle("hot", k === st.lh || k === st.lock || k === cur); bt.setAttribute("aria-pressed", k === st.lock ? "true" : "false"); });
+    }
+    function setPt(b) {
+      st.pt = b; apply();
+      var p = D.points[+b.getAttribute("data-i")], r = b.querySelector(".pt3").getBoundingClientRect();
+      tipShow(root, tip, "<b>" + esc(p.name) + "</b><br>Target " + p.t.toFixed(1) + ", real " + p.r.toFixed(2) + " body lengths", r.left + r.width / 2, r.top - 8);
+    }
+    function clr() { if (!st.pt) return; st.pt = null; tip.classList.remove("on"); apply(); }
+    var of = function (e) { return e.target.closest ? e.target.closest(".b") : null; };
+    box.addEventListener("pointerover", function (e) { var b = of(e); if (b) setPt(b); });
+    box.addEventListener("pointerout", function (e) { if (e.pointerType === "touch") return; var b = of(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) clr(); });
+    box.addEventListener("click", function (e) { var b = of(e); if (b) setPt(b); else clr(); });
+    box.addEventListener("focusin", function (e) { var b = of(e); if (b) setPt(b); });
+    box.addEventListener("focusout", function (e) { if (of(e)) clr(); });
+    box.addEventListener("keydown", function (e) {
+      var b = of(e); if (!b) return; var k = e.key, d = (k === "ArrowRight" || k === "ArrowDown") ? 1 : (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 0; if (!d) return;
+      var all = Array.prototype.slice.call(box.querySelectorAll(".b")), i = all.indexOf(b) + d; if (i < 0 || i >= all.length) return;
+      e.preventDefault(); b.setAttribute("tabindex", "-1"); all[i].setAttribute("tabindex", "0"); all[i].focus();
+    });
+    document.addEventListener("click", function (e) { if (!root.contains(e.target)) clr(); });
+    legend.addEventListener("pointerover", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && e.pointerType !== "touch") { st.lh = b.getAttribute("data-m"); apply(); } });
+    legend.addEventListener("pointerout", function () { if (st.lh) { st.lh = null; apply(); } });
+    legend.addEventListener("focusin", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { st.lh = b.getAttribute("data-m"); apply(); } });
+    legend.addEventListener("focusout", function () { st.lh = null; apply(); });
+    legend.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return; var m = b.getAttribute("data-m"); st.lock = (st.lock === m) ? null : m; apply(); });
+    render(); var rt = null; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(render, 120); });
+  }
+
+  function dots(id) {
+    var root = document.getElementById(id); if (!root) return;
+    var D = json(id + "-data");
+    var box = root.querySelector(".vb-plot"), tip = root.querySelector(".vb-tip"), legend = root.querySelector(".vb-legend");
+    var st = { lock: null, lh: null, pt: null, revealed: reduce || !("IntersectionObserver" in window) };
+    var KEYS = [["run", "Run"], ["median", "Median"], ["pb", "PokeBot force"]];
+    legend.innerHTML = KEYS.map(function (k) { return '<button type="button" aria-pressed="false" data-m="' + k[0] + '"><svg class="sw" width="14" height="14" viewBox="-8 -8 16 16">' + (k[0] === "run" ? '<circle r="4.5" fill="#fff" stroke="#17181a" stroke-width="1.3"/>' : k[0] === "median" ? '<line x1="-7" x2="7" y1="0" y2="0" stroke="#17181a" stroke-width="2.4"/>' : '<rect x="-6" y="-7" width="12" height="14" fill="#FF8F78"/>') + "</svg>" + k[1] + "</button>"; }).join("");
+    function render() {
+      var W = Math.max(300, Math.floor(box.clientWidth)), stacked = W < 720, PH = stacked ? 190 : 230, TOP = 54, BOT = 78, ML = 52, MR = 12, GAP = 24;
+      var pw = stacked ? W - ML - MR : (W - 2 * ML - MR - GAP) / 2, o = [], y0 = 0, x0 = 0;
+      D.panels.forEach(function (p, pi) {
+        var px = x0 + ML, base = y0 + TOP + PH, rng = p.ymax - p.ymin, sy = function (v) { return base - (v - p.ymin) / rng * PH; };
+        var step = pw / p.levels.length, cx = function (li) { return px + step * (li + 0.5); };
+        o.push('<text class="pt" x="' + (px + pw / 2) + '" y="' + (y0 + 20) + '" text-anchor="middle">' + esc(p.title) + "</text>");
+        var pbi = p.levels.findIndex(function (l) { return l.pb; });
+        o.push('<g data-k="pb" class="k"><rect class="band" x="' + (cx(pbi) - step * 0.42) + '" y="' + (y0 + TOP) + '" width="' + (step * 0.84) + '" height="' + PH + '"/><text class="pbl" x="' + cx(pbi) + '" y="' + (y0 + TOP - 6) + '" text-anchor="middle">PokeBot force</text></g>');
+        p.ticks.forEach(function (t) { o.push('<line class="' + (t === p.ymin || t === 0 ? "ax" : "gr") + '" x1="' + px + '" x2="' + (px + pw) + '" y1="' + sy(t) + '" y2="' + sy(t) + '"/><text class="tk" x="' + (px - 6) + '" y="' + (sy(t) + 4) + '" text-anchor="end">' + t + "</text>"); });
+        o.push('<line class="ax" x1="' + px + '" x2="' + px + '" y1="' + (y0 + TOP) + '" y2="' + base + '"/>');
+        o.push('<line class="ax" x1="' + px + '" x2="' + (px + pw) + '" y1="' + base + '" y2="' + base + '"/>');
+        if (pi === 0 || stacked) o.push('<text class="yl" transform="translate(' + (x0 + 14) + " " + (y0 + TOP + PH / 2) + ') rotate(-90)" text-anchor="middle">Travel (mm)</text>');
+        p.levels.forEach(function (l, li) {
+          o.push('<text class="tk" x="' + cx(li) + '" y="' + (base + 20) + '" text-anchor="middle">' + l.pct + " %</text><text class=\"tk n\" x=\"" + cx(li) + '" y="' + (base + 38) + '" text-anchor="middle">' + l.n + (step < 56 ? "" : " N") + "</text>");
+          o.push('<g data-k="median" class="k"><line class="med" x1="' + (cx(li) - step * 0.3) + '" x2="' + (cx(li) + step * 0.3) + '" y1="' + sy(l.median) + '" y2="' + sy(l.median) + '"/></g>');
+          l.runs.forEach(function (r, ri) {
+            var xx = cx(li) + (ri - 2) * Math.min(step * 0.11, 9);
+            o.push('<g class="b" data-k="run" tabindex="-1" role="img" aria-label="' + esc(p.short + ", " + l.pct + " percent of the PokeBot force, " + r.toFixed(1) + " mm") + '" data-s="' + esc(p.short + ", " + l.pct + " % of the PokeBot force (" + l.n + " N)") + '" data-v="' + r.toFixed(1) + '"><circle class="hit" cx="' + xx + '" cy="' + sy(r) + '" r="10"/><circle class="dot" cx="' + xx + '" cy="' + sy(r) + '" r="4.5"/></g>');
+          });
+        });
+        o.push('<text class="xl" x="' + (px + pw / 2) + '" y="' + (base + 66) + '" text-anchor="middle">' + (pw < 420 ? "Percent of the PokeBot force (N below)" : "Added push force, percent of the PokeBot force") + "</text>");
+        if (stacked) y0 += TOP + PH + BOT + 14; else x0 += ML + pw + GAP;
+      });
+      var H = stacked ? y0 - 14 : TOP + PH + BOT;
+      box.innerHTML = '<svg class="' + (st.revealed ? "" : "pre") + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="Travel in the force sweeps of the monitor and the box">' + o.join("") + "</svg>";
+      var first = box.querySelector(".b"); if (first) first.setAttribute("tabindex", "0");
+      st.pt = null; tip.classList.remove("on"); apply();
+    }
+    function apply() {
+      var svg = box.firstChild; if (!svg) return;
+      var m = st.lh || st.lock, on = !!(m || st.pt);
+      svg.classList.toggle("dim", on);
+      Array.prototype.forEach.call(svg.querySelectorAll("[data-k]"), function (e) {
+        var k = e.getAttribute("data-k"), hit = st.pt ? (e === st.pt) : (k === m);
+        e.classList.toggle("on", on && hit);
+      });
+      Array.prototype.forEach.call(legend.querySelectorAll("button"), function (bt) { var k = bt.getAttribute("data-m"); bt.classList.toggle("hot", k === st.lh || k === st.lock); bt.setAttribute("aria-pressed", k === st.lock ? "true" : "false"); });
+    }
+    function setPt(b) {
+      st.pt = b; apply();
+      var r = b.querySelector(".dot").getBoundingClientRect();
+      tipShow(root, tip, "<b>" + esc(b.getAttribute("data-s")) + "</b><br>" + b.getAttribute("data-v") + " mm", r.left + r.width / 2, r.top - 8);
+    }
+    function clr() { if (!st.pt) return; st.pt = null; tip.classList.remove("on"); apply(); }
+    var of = function (e) { var t = e.target; return t && t.closest ? t.closest(".b") : null; };
+    box.addEventListener("pointerover", function (e) { var b = of(e); if (b) setPt(b); });
+    box.addEventListener("pointerout", function (e) { if (e.pointerType === "touch") return; var b = of(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) clr(); });
+    box.addEventListener("click", function (e) { var b = of(e); if (b) setPt(b); else clr(); });
+    box.addEventListener("focusin", function (e) { var b = of(e); if (b) setPt(b); });
+    box.addEventListener("focusout", function (e) { if (of(e)) clr(); });
+    box.addEventListener("keydown", function (e) {
+      var b = of(e); if (!b) return; var k = e.key, d = (k === "ArrowRight" || k === "ArrowDown") ? 1 : (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 0; if (!d) return;
+      var all = Array.prototype.slice.call(box.querySelectorAll(".b")), i = all.indexOf(b) + d; if (i < 0 || i >= all.length) return;
+      e.preventDefault(); b.setAttribute("tabindex", "-1"); all[i].setAttribute("tabindex", "0"); all[i].focus();
+    });
+    document.addEventListener("click", function (e) { if (!root.contains(e.target)) clr(); });
+    legend.addEventListener("pointerover", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && e.pointerType !== "touch") { st.lh = b.getAttribute("data-m"); apply(); } });
+    legend.addEventListener("pointerout", function () { if (st.lh) { st.lh = null; apply(); } });
+    legend.addEventListener("focusin", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { st.lh = b.getAttribute("data-m"); apply(); } });
+    legend.addEventListener("focusout", function () { st.lh = null; apply(); });
+    legend.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return; var m = b.getAttribute("data-m"); st.lock = (st.lock === m) ? null : m; apply(); });
+    render(); var rt = null; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(render, 120); });
+    reveal(box, st);
+  }
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>PokeBot, Left bottom desk drawer</title>
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a class="btn" href="../../index.html">PokeBot</a></div>
+<h1>Left bottom desk drawer</h1>
+<section>
+<h2>How <span class="pb">PokeBot</span> built it</h2>
+<div class="stepvideo">
+<video controls muted loop playsinline preload="metadata" data-auto poster="../media/steps/drawer_l3/steps.jpg" ><source src="../media/steps/drawer_l3/steps.mp4" type="video/mp4"></video>
+</div></section>
+<section>
+<h2>All pushes</h2>
+<p class="note">Each clip shows a held-out push. For that push, the fit uses all other pushes and predicts the held-out push in simulation.</p>
+<div class="clips push three">
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_32.jpg" ><source src="../media/clips/drawer_l3/g0_push_32.mp4" type="video/mp4"></video><figcaption>Push 1, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_31.jpg" ><source src="../media/clips/drawer_l3/g0_push_31.mp4" type="video/mp4"></video><figcaption>Push 2, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_26.jpg" ><source src="../media/clips/drawer_l3/g0_push_26.mp4" type="video/mp4"></video><figcaption>Push 3, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_30.jpg" ><source src="../media/clips/drawer_l3/g0_push_30.mp4" type="video/mp4"></video><figcaption>Push 4, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_27.jpg" ><source src="../media/clips/drawer_l3/g0_push_27.mp4" type="video/mp4"></video><figcaption>Push 5, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_23.jpg" ><source src="../media/clips/drawer_l3/g0_push_23.mp4" type="video/mp4"></video><figcaption>Push 6, held out</figcaption></figure>
+<figure><div class="lb"><span>Camera video</span><span>Fitted simulation</span><span>Claude Opus 5.5 guess</span></div><video controls muted loop playsinline preload="metadata" data-auto poster="../media/clips/drawer_l3/g0_push_24.jpg" ><source src="../media/clips/drawer_l3/g0_push_24.mp4" type="video/mp4"></video><figcaption>Push 7, held out</figcaption></figure>
+</div>
+</section>
+</main>
+<script>
+(function () {
+  var vids = document.querySelectorAll("video[data-auto]");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+      });
+    }, { threshold: 0.25, rootMargin: "120px 0px" });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+})();
+</script>
+</body>
+</html>
