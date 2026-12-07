@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>PokeBot: Physics-Ready Digital Twins from a Phone and a Poke</title>
 <meta name="description" content="PokeBot: physics-ready digital twins from a phone and a poke.">
+<script type="importmap">{"imports":{"three":"./files/assets/three/three.module.min.js"}}</script>
 <style>
 :root {
   --bg: #ffffff; --panel: #f5f5f6; --fg: #17181a; --mut: #50545b; --line: #d6d8dc; --media: #0c0d0f;
@@ -164,6 +165,36 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
   .rrow, .rplots { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 3D interactive objects overview */
+.g3d-wrap { position: relative; width: 100%; height: clamp(460px, 68vh, 660px); border-radius: 12px; overflow: hidden; background: #0d0f14; border: 1px solid #242730; box-shadow: 0 12px 32px rgba(10, 12, 18, 0.14); touch-action: none; user-select: none; }
+#g3d-canvas { width: 100%; height: 100%; display: block; }
+.g3d-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 4; }
+.g3d-group { display: inline-flex; pointer-events: auto; background: rgba(16, 18, 24, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; }
+.g3d-group button { font: 600 13px/1 var(--f); padding: 8px 13px; border: 0; background: transparent; color: #e4e7ee; cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+.g3d-group button + button { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+.g3d-group button:hover { background: rgba(255, 255, 255, 0.08); }
+.g3d-group button[aria-pressed="true"] { background: #FF8F78; color: #14151a; }
+.g3d-status { position: absolute; inset: 0; display: grid; place-items: center; color: #c7ccd6; font-size: var(--t2); pointer-events: none; z-index: 3; }
+.g3d-tip { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: none; z-index: 5; background: rgba(15, 17, 22, 0.94); border: 1px solid rgba(255, 143, 120, 0.75); color: #ffffff; padding: 6px 12px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); opacity: 0; transition: opacity .12s; white-space: nowrap; text-align: center; }
+.g3d-tip.on { opacity: 1; }
+.g3d-tip strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.g3d-tip span { display: block; font-size: 12px; color: #b9c0cc; margin-top: 2px; }
+.g3d-hint { position: absolute; left: 12px; bottom: 12px; pointer-events: none; z-index: 4; font-size: 12px; color: rgba(226, 230, 238, 0.78); background: rgba(16, 18, 24, 0.65); padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); transition: opacity .4s; }
+.g3d-hint.faded { opacity: 0.45; }
+.g3d-list-wrap { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--panel); }
+.g3d-list-wrap summary { cursor: pointer; font-size: var(--t1); font-weight: 600; color: var(--fg); }
+.g3d-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.g3d-chip { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1.2 var(--f); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s; }
+.g3d-chip:hover { border-color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+.g3d-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.g3d-chip .dot.sliding { background: #FF8F78; }
+.g3d-chip .dot.articulated { background: #3D6FB6; }
+@media (max-width: 720px) {
+  .g3d-wrap { height: 420px; }
+  .g3d-group button { padding: 7px 9px; font-size: 12px; }
+  .g3d-hint { display: none; }
+}
 </style>
 </head>
 <body>
@@ -253,44 +284,69 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 
 <section id="objects">
 <h2>Objects</h2>
-<p class="lead">Select an object to see how <span class="pb">PokeBot</span> turns it into a simulator-ready asset.</p>
-<div class="grid tiles">
-<a class="tile" href="files/objects/apple_keyboard.html"><img src="files/media/tiles/apple_keyboard.jpg" alt="" loading="lazy"><b>Apple keyboard</b></a>
-<a class="tile" href="files/objects/jlcpcb_box.html"><img src="files/media/tiles/jlcpcb_box.jpg" alt="" loading="lazy"><b>JLCPCB box</b></a>
-<a class="tile" href="files/objects/pla_box_ur_desk.html"><img src="files/media/tiles/pla_box_ur_desk.jpg" alt="" loading="lazy"><b>PLA box</b></a>
-<a class="tile" href="files/objects/kitchen_drawer_top.html"><img src="files/media/tiles/kitchen_drawer_top.jpg" alt="" loading="lazy"><b>Kitchen drawer, top left</b></a>
-<a class="tile" href="files/objects/grey_shoe.html"><img src="files/media/tiles/grey_shoe.jpg" alt="" loading="lazy"><b>Grey shoe</b></a>
-<a class="tile" href="files/objects/drawer_l1.html"><img src="files/media/tiles/drawer_l1.jpg" alt="" loading="lazy"><b>Desk drawer, left top</b></a>
-<a class="tile" href="files/objects/brown_shoe.html"><img src="files/media/tiles/brown_shoe.jpg" alt="" loading="lazy"><b>Brown shoe</b></a>
-<a class="tile" href="files/objects/tool_case.html"><img src="files/media/tiles/tool_case.jpg" alt="" loading="lazy"><b>Tool case</b></a>
-<a class="tile" href="files/objects/hammer.html"><img src="files/media/tiles/hammer.jpg" alt="" loading="lazy"><b>Hammer</b></a>
-<a class="tile" href="files/objects/drawer_c1.html"><img src="files/media/tiles/drawer_c1.jpg" alt="" loading="lazy"><b>Desk drawer, middle</b></a>
-<a class="tile" href="files/objects/drawer_l2.html"><img src="files/media/tiles/drawer_l2.jpg" alt="" loading="lazy"><b>Desk drawer, left middle</b></a>
-<a class="tile" href="files/objects/drawer_l3.html"><img src="files/media/tiles/drawer_l3.jpg" alt="" loading="lazy"><b>Desk drawer, left bottom</b></a>
-<a class="tile" href="files/objects/drawer_r1.html"><img src="files/media/tiles/drawer_r1.jpg" alt="" loading="lazy"><b>Desk drawer, right top</b></a>
-<a class="tile" href="files/objects/drawer_r2.html"><img src="files/media/tiles/drawer_r2.jpg" alt="" loading="lazy"><b>Desk drawer, right middle</b></a>
-<a class="tile" href="files/objects/drawer_r3.html"><img src="files/media/tiles/drawer_r3.jpg" alt="" loading="lazy"><b>Desk drawer, right bottom</b></a>
-<a class="tile" href="files/objects/kitchen_drawer_bottom.html"><img src="files/media/tiles/kitchen_drawer_bottom.jpg" alt="" loading="lazy"><b>Kitchen drawer, left bottom</b></a>
-<a class="tile" href="files/objects/cabinet_door.html"><img src="files/media/tiles/cabinet_door.jpg" alt="" loading="lazy"><b>Cabinet door</b></a>
-<a class="tile" href="files/objects/microwave_door.html"><img src="files/media/tiles/microwave_door.jpg" alt="" loading="lazy"><b>Microwave door</b></a>
-<a class="tile" href="files/objects/microwave_free_swing.html"><img src="files/media/tiles/microwave_free_swing.jpg" alt="" loading="lazy"><b>Microwave door, free swing</b></a>
-<a class="tile" href="files/objects/macbook.html"><img src="files/media/tiles/macbook.jpg" alt="" loading="lazy"><b>MacBook lid</b></a>
-<a class="tile" href="files/objects/monitor.html"><img src="files/media/tiles/monitor.jpg" alt="" loading="lazy"><b>Desk monitor</b></a>
-<a class="tile" href="files/objects/pla_filament_box.html"><img src="files/media/tiles/pla_filament_box.jpg" alt="" loading="lazy"><b>Filament box</b></a>
-<a class="tile" href="files/objects/stack_of_books.html"><img src="files/media/tiles/stack_of_books.jpg" alt="" loading="lazy"><b>Stack of books</b></a>
-<a class="tile" href="files/objects/barbecue_bottle.html"><img src="files/media/tiles/barbecue_bottle.jpg" alt="" loading="lazy"><b>Barbecue bottle</b></a>
-<a class="tile" href="files/objects/keyboard_yam_desk.html"><img src="files/media/tiles/keyboard_yam_desk.jpg" alt="" loading="lazy"><b>Mechanical keyboard (wood)</b></a>
-<a class="tile" href="files/objects/charging_deck.html"><img src="files/media/tiles/charging_deck.jpg" alt="" loading="lazy"><b>Charging deck</b></a>
-<a class="tile" href="files/objects/headphone_case.html"><img src="files/media/tiles/headphone_case.jpg" alt="" loading="lazy"><b>Headphone case</b></a>
-<a class="tile" href="files/objects/laptop_on_stands.html"><img src="files/media/tiles/laptop_on_stands.jpg" alt="" loading="lazy"><b>Laptop on stands</b></a>
-<a class="tile" href="files/objects/macbook_yam_table.html"><img src="files/media/tiles/macbook_yam_table.jpg" alt="" loading="lazy"><b>MacBook (wood)</b></a>
-<a class="tile" href="files/objects/macbook.html"><img src="files/media/tiles/macbook.jpg" alt="" loading="lazy"><b>MacBook base</b></a>
-<a class="tile" href="files/objects/scissors.html"><img src="files/media/tiles/scissors.jpg" alt="" loading="lazy"><b>Scissors</b></a>
-<a class="tile" href="files/objects/mech_keyboard.html"><img src="files/media/tiles/mech_keyboard.jpg" alt="" loading="lazy"><b>Mechanical keyboard</b></a>
-<a class="tile" href="files/objects/tape.html"><img src="files/media/tiles/tape.jpg" alt="" loading="lazy"><b>3M tape</b></a>
-<a class="tile" href="files/objects/toolbox.html"><img src="files/media/tiles/toolbox.jpg" alt="" loading="lazy"><b>Toolbox</b></a>
-<a class="tile" href="files/objects/heavy_box.html"><img src="files/media/tiles/heavy_box.jpg" alt="" loading="lazy"><b>Heavy box</b></a>
+<p class="lead">Pan, orbit, and zoom across all 35 objects in 3D. Select any pad to open its object page.</p>
+<div class="g3d-wrap" id="g3d-wrap" data-base="files/assets/grid3d/">
+<canvas id="g3d-canvas"></canvas>
+<div class="g3d-bar">
+<div class="g3d-group" role="group" aria-label="Object filter">
+<button type="button" data-filter="all" aria-pressed="true">All (35)</button>
+<button type="button" data-filter="sliding" aria-pressed="false">Sliding (21)</button>
+<button type="button" data-filter="articulated" aria-pressed="false">Articulated (14)</button>
 </div>
+<div class="g3d-group" role="group" aria-label="View controls">
+<button type="button" data-nav="pan" aria-pressed="true">Pan</button>
+<button type="button" data-nav="orbit" aria-pressed="false">Orbit</button>
+<button type="button" data-action="play" aria-pressed="true">Pause</button>
+<button type="button" data-action="reset">Reset</button>
+</div>
+</div>
+<div class="g3d-status" id="g3d-status">Loading 3D overview...</div>
+<div class="g3d-tip" id="g3d-tip" role="status"></div>
+<div class="g3d-hint" id="g3d-hint">Drag to pan · Right-drag to orbit · Scroll to zoom · Click any object</div>
+</div>
+<details class="g3d-list-wrap" id="g3d-list-wrap">
+<summary>Browse all 35 objects by name</summary>
+<div class="g3d-list" id="g3d-list"></div>
+</details>
+<noscript>
+<div class="grid tiles" style="margin-top:16px">
+<a class="tile" href="files/objects/apple_keyboard.html"><b>Apple keyboard</b></a>
+<a class="tile" href="files/objects/jlcpcb_box.html"><b>JLCPCB box</b></a>
+<a class="tile" href="files/objects/pla_box_ur_desk.html"><b>PLA box</b></a>
+<a class="tile" href="files/objects/kitchen_drawer_top.html"><b>Kitchen drawer, top left</b></a>
+<a class="tile" href="files/objects/grey_shoe.html"><b>Grey shoe</b></a>
+<a class="tile" href="files/objects/drawer_l1.html"><b>Desk drawer, left top</b></a>
+<a class="tile" href="files/objects/brown_shoe.html"><b>Brown shoe</b></a>
+<a class="tile" href="files/objects/tool_case.html"><b>Tool case</b></a>
+<a class="tile" href="files/objects/hammer.html"><b>Hammer</b></a>
+<a class="tile" href="files/objects/drawer_c1.html"><b>Desk drawer, middle</b></a>
+<a class="tile" href="files/objects/drawer_l2.html"><b>Desk drawer, left middle</b></a>
+<a class="tile" href="files/objects/drawer_l3.html"><b>Desk drawer, left bottom</b></a>
+<a class="tile" href="files/objects/drawer_r1.html"><b>Desk drawer, right top</b></a>
+<a class="tile" href="files/objects/drawer_r2.html"><b>Desk drawer, right middle</b></a>
+<a class="tile" href="files/objects/drawer_r3.html"><b>Desk drawer, right bottom</b></a>
+<a class="tile" href="files/objects/kitchen_drawer_bottom.html"><b>Kitchen drawer, left bottom</b></a>
+<a class="tile" href="files/objects/cabinet_door.html"><b>Cabinet door</b></a>
+<a class="tile" href="files/objects/microwave_door.html"><b>Microwave door</b></a>
+<a class="tile" href="files/objects/microwave_free_swing.html"><b>Microwave door, free swing</b></a>
+<a class="tile" href="files/objects/macbook.html"><b>MacBook lid</b></a>
+<a class="tile" href="files/objects/monitor.html"><b>Desk monitor</b></a>
+<a class="tile" href="files/objects/pla_filament_box.html"><b>Filament box</b></a>
+<a class="tile" href="files/objects/stack_of_books.html"><b>Stack of books</b></a>
+<a class="tile" href="files/objects/barbecue_bottle.html"><b>Barbecue bottle</b></a>
+<a class="tile" href="files/objects/keyboard_yam_desk.html"><b>Mechanical keyboard (wood)</b></a>
+<a class="tile" href="files/objects/charging_deck.html"><b>Charging deck</b></a>
+<a class="tile" href="files/objects/headphone_case.html"><b>Headphone case</b></a>
+<a class="tile" href="files/objects/laptop_on_stands.html"><b>Laptop on stands</b></a>
+<a class="tile" href="files/objects/macbook_yam_table.html"><b>MacBook (wood)</b></a>
+<a class="tile" href="files/objects/macbook.html"><b>MacBook base</b></a>
+<a class="tile" href="files/objects/scissors.html"><b>Scissors</b></a>
+<a class="tile" href="files/objects/mech_keyboard.html"><b>Mechanical keyboard</b></a>
+<a class="tile" href="files/objects/tape.html"><b>3M tape</b></a>
+<a class="tile" href="files/objects/toolbox.html"><b>Toolbox</b></a>
+<a class="tile" href="files/objects/heavy_box.html"><b>Heavy box</b></a>
+</div>
+</noscript>
 </section>
 
 <section id="robot">
@@ -809,5 +865,6 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 
 })();
 </script>
+<script type="module" src="files/assets/grid3d_gallery.js"></script>
 </body>
 </html>
