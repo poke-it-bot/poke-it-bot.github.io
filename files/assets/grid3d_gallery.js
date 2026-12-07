@@ -1,94 +1,163 @@
-// Interactive 3D Objects Overview for PokeBot (one pad per object, looping push, direct click to object page).
 import * as THREE from 'three';
 import { OrbitControls } from './three/OrbitControls.js';
 
-const PB_CORAL = 0xff8f78;
-const PROBE_BLUE = 0x2b368c;
+const PB_CORAL = 0xFF8F78;
+const PROBE_BLUE = 0x3b48c4;
+
+function srgbToLin(c) {
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
 
 function roundedRectShape(half, r) {
   const s = new THREE.Shape();
-  const x = -half, y = -half, w = half * 2, h = half * 2;
-  s.moveTo(x + r, y);
-  s.lineTo(x + w - r, y);
-  s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r);
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h);
-  s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r);
-  s.quadraticCurveTo(x, y, x + r, y);
+  const h = half;
+  s.moveTo(-h + r, -h);
+  s.lineTo(h - r, -h);
+  s.quadraticCurveTo(h, -h, h, -h + r);
+  s.lineTo(h, h - r);
+  s.quadraticCurveTo(h, h, h - r, h);
+  s.lineTo(-h + r, h);
+  s.quadraticCurveTo(-h, h, -h, h - r);
+  s.lineTo(-h, -h + r);
+  s.quadraticCurveTo(-h, -h, -h + r, -h);
   return s;
 }
 
 function roundedRectPath(half, r) {
   const p = new THREE.Path();
-  const x = -half, y = -half, w = half * 2, h = half * 2;
-  p.moveTo(x + r, y);
-  p.lineTo(x + w - r, y);
-  p.quadraticCurveTo(x + w, y, x + w, y + r);
-  p.lineTo(x + w, y + h - r);
-  p.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  p.lineTo(x + r, y + h);
-  p.quadraticCurveTo(x, y + h, x, y + h - r);
-  p.lineTo(x, y + r);
-  p.quadraticCurveTo(x, y, x + r, y);
+  const h = half;
+  p.moveTo(-h + r, -h);
+  p.lineTo(h - r, -h);
+  p.quadraticCurveTo(h, -h, h, -h + r);
+  p.lineTo(h, h - r);
+  p.quadraticCurveTo(h, h, h - r, h);
+  p.lineTo(-h + r, h);
+  p.quadraticCurveTo(-h, h, -h, h - r);
+  p.lineTo(-h, -h + r);
+  p.quadraticCurveTo(-h, -h, -h + r, -h);
   return p;
 }
 
-function makeFloorTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0e1015';
+function decodeMesh(buf, meta, hasColors) {
+  const nv = meta.nv, nf = meta.nf;
+  const q = new Int16Array(buf, meta.posOff, nv * 3);
+  const pos = new Float32Array(nv * 3);
+  const cx = meta.center[0], cy = meta.center[1], cz = meta.center[2];
+  const sx = meta.scale[0] / 32767.0, sy = meta.scale[1] / 32767.0, sz = meta.scale[2] / 32767.0;
+  for (let i = 0; i < nv; i++) {
+    const j = i * 3;
+    pos[j] = q[j] * sx + cx;
+    pos[j + 1] = q[j + 1] * sy + cy;
+    pos[j + 2] = q[j + 2] * sz + cz;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+
+  if (hasColors && meta.colOff !== undefined) {
+    const colU8 = new Uint8Array(buf, meta.colOff, nv * 3);
+    const col = new Float32Array(nv * 3);
+    for (let i = 0; i < nv * 3; i++) col[i] = srgbToLin(colU8[i] / 255.0);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
+
+  const idx = meta.idx32
+    ? new Uint32Array(buf, meta.idxOff, nf * 3)
+    : new Uint16Array(buf, meta.idxOff, nf * 3);
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeStudioEnv(renderer) {
+  // Custom procedural 3-softbox studio HDR environment matching Blender render_grid2.py lights
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b0d12);
+
+  function addPanel(colorHex, intensity, pos, scale, lookAt = [0, 0, 0]) {
+    const col = new THREE.Color(colorHex).multiplyScalar(intensity);
+    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(scale[0], scale[1]), mat);
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+    envScene.add(mesh);
+  }
+
+  // Warm golden key softbox (left-front-high)
+  addPanel(0xffdfb8, 4.4, [-8.0, -2.5, 6.2], [9.0, 7.5]);
+  // Cool ice-blue rim softbox (right-back)
+  addPanel(0x8ec0ff, 3.2, [7.2, 6.8, 4.4], [8.5, 6.5]);
+  // Soft overhead studio diffuser
+  addPanel(0xeef3ff, 1.35, [0.0, -0.5, 9.5], [12.0, 9.0]);
+  // Subtle front-right fill strip for crisp bevel speculars
+  addPanel(0xd8e4ff, 0.95, [4.5, -7.5, 3.8], [7.0, 4.0]);
+  // Warm subtle coral bounce kicker on low-left
+  addPanel(0xff9b82, 0.65, [-7.0, 4.5, 1.8], [5.5, 3.0]);
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt.texture;
+}
+
+function makeFloorTextures() {
+  // Warm-left to cool-right satin studio surface + smooth radial alpha feather into the page shader
+  const cCol = document.createElement('canvas');
+  cCol.width = 512; cCol.height = 512;
+  const ctx = cCol.getContext('2d');
+  ctx.fillStyle = '#12141a';
   ctx.fillRect(0, 0, 512, 512);
-  const g1 = ctx.createRadialGradient(170, 290, 20, 256, 256, 300);
-  g1.addColorStop(0, 'rgba(62, 54, 48, 0.42)');
-  g1.addColorStop(0.55, 'rgba(26, 30, 38, 0.24)');
-  g1.addColorStop(1, 'rgba(12, 14, 18, 0.0)');
-  ctx.fillStyle = g1;
+
+  const gKey = ctx.createRadialGradient(115, 290, 12, 115, 290, 340);
+  gKey.addColorStop(0, 'rgba(92, 66, 44, 0.72)');
+  gKey.addColorStop(0.55, 'rgba(50, 38, 28, 0.32)');
+  gKey.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = gKey;
   ctx.fillRect(0, 0, 512, 512);
-  const g2 = ctx.createRadialGradient(390, 140, 15, 370, 160, 240);
-  g2.addColorStop(0, 'rgba(46, 66, 98, 0.34)');
-  g2.addColorStop(1, 'rgba(12, 14, 18, 0.0)');
-  ctx.fillStyle = g2;
+
+  const gRim = ctx.createRadialGradient(440, 155, 10, 440, 155, 300);
+  gRim.addColorStop(0, 'rgba(42, 74, 126, 0.68)');
+  gRim.addColorStop(0.55, 'rgba(22, 38, 68, 0.28)');
+  gRim.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = gRim;
   ctx.fillRect(0, 0, 512, 512);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const map = new THREE.CanvasTexture(cCol);
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const cAlp = document.createElement('canvas');
+  cAlp.width = 256; cAlp.height = 256;
+  const actx = cAlp.getContext('2d');
+  actx.fillStyle = '#000000';
+  actx.fillRect(0, 0, 256, 256);
+  const gA = actx.createRadialGradient(128, 128, 54, 128, 128, 124);
+  gA.addColorStop(0, '#ffffff');
+  gA.addColorStop(0.62, '#d8d8d8');
+  gA.addColorStop(0.86, '#404040');
+  gA.addColorStop(1, '#000000');
+  actx.fillStyle = gA;
+  actx.fillRect(0, 0, 256, 256);
+  const alphaMap = new THREE.CanvasTexture(cAlp);
+  return { map, alphaMap };
+}
+
+function makeContactShadowTexture(buf, shMeta) {
+  const res = shMeta.res;
+  const src = new Uint8Array(buf, shMeta.off, res * res);
+  const rgba = new Uint8Array(res * res * 4);
+  for (let i = 0; i < res * res; i++) {
+    const j = i * 4;
+    rgba[j] = 10;
+    rgba[j + 1] = 11;
+    rgba[j + 2] = 15;
+    rgba[j + 3] = Math.min(255, Math.round(src[i] * 0.66));
+  }
+  const tex = new THREE.DataTexture(rgba, res, res, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
   return tex;
-}
-
-function decodeMesh(buf, m, hasColor) {
-  const q = new Int16Array(buf, m.posOff, m.nv * 3);
-  const pos = new Float32Array(m.nv * 3);
-  const cx = m.center[0], cy = m.center[1], cz = m.center[2];
-  const sx = m.scale[0] / 32767, sy = m.scale[1] / 32767, sz = m.scale[2] / 32767;
-  for (let i = 0; i < m.nv; i++) {
-    const k = i * 3;
-    pos[k]     = cx + q[k]     * sx;
-    pos[k + 1] = cy + q[k + 1] * sy;
-    pos[k + 2] = cz + q[k + 2] * sz;
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  if (hasColor && m.colOff != null) {
-    const c = new Uint8Array(buf, m.colOff, m.nv * 3);
-    const col = new Float32Array(m.nv * 3);
-    for (let i = 0; i < m.nv * 3; i++) {
-      const v = c[i] / 255;
-      col[i] = v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  }
-  const idx = m.idx32
-    ? new Uint32Array(buf, m.idxOff, m.nf * 3)
-    : new Uint16Array(buf, m.idxOff, m.nf * 3);
-  g.setIndex(new THREE.BufferAttribute(idx, 1));
-  g.computeVertexNormals();
-  return g;
-}
-
-function srgbToLin(c) {
-  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
 async function initGrid3D() {
@@ -96,111 +165,152 @@ async function initGrid3D() {
   const canvas = document.getElementById('g3d-canvas');
   const tip = document.getElementById('g3d-tip');
   const status = document.getElementById('g3d-status');
-  const hint = document.getElementById('g3d-hint');
   if (!wrap || !canvas) return;
 
   const base = wrap.dataset.base || 'files/assets/grid3d/';
   const [manifest, buf] = await Promise.all([
-    fetch(base + 'grid3d_manifest.json').then((r) => { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); }),
-    fetch(base + 'grid3d_data.bin').then((r) => { if (!r.ok) throw new Error('data ' + r.status); return r.arrayBuffer(); }),
+    fetch(base + 'grid3d_manifest.json').then((r) => {
+      if (!r.ok) throw new Error('manifest ' + r.status);
+      return r.json();
+    }),
+    fetch(base + 'grid3d_data.bin').then((r) => {
+      if (!r.ok) throw new Error('data ' + r.status);
+      return r.arrayBuffer();
+    }),
   ]);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0f14);
-  scene.fog = new THREE.FogExp2(0x0d0f14, 0.055);
+  scene.environment = makeStudioEnv(renderer);
 
-  const camera = new THREE.PerspectiveCamera(38, 1.6, 0.05, 40);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.08, 60);
   camera.up.set(0, 0, 1);
-
+  // Dramatic studio framing showing all 35 pads cleanly inside the viewport
   const defaultCam = {
-    pos: new THREE.Vector3(0.0, -4.45, 3.25),
-    target: new THREE.Vector3(0.0, 0.02, 0.03),
+    pos: new THREE.Vector3(0.0, -4.78, 3.35),
+    target: new THREE.Vector3(0.0, -0.04, 0.03),
   };
   camera.position.copy(defaultCam.pos);
 
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(defaultCam.target);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.075;
+  controls.dampingFactor = 0.08;
   controls.screenSpacePanning = false;
+  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.minPolarAngle = 0.22;
+  controls.minDistance = 0.85;
+  controls.maxDistance = 8.2;
   controls.panSpeed = 1.15;
-  controls.rotateSpeed = 0.72;
-  controls.zoomSpeed = 1.0;
-  controls.minDistance = 0.75;
-  controls.maxDistance = 8.8;
-  controls.maxPolarAngle = Math.PI * 0.465;
-  controls.minPolarAngle = 0.12;
+  controls.rotateSpeed = 0.78;
+  controls.zoomSpeed = 0.95;
 
   let navMode = 'pan';
   function applyNavMode(mode) {
     navMode = mode;
     if (mode === 'pan') {
-      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
-      controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+      controls.mouseButtons = {
+        LEFT: THREE.MOUSE.PAN,
+        MIDDLE: THREE.MOUSE.DOLLY,
+        RIGHT: THREE.MOUSE.ROTATE,
+      };
+      controls.touches = {
+        ONE: THREE.TOUCH.PAN,
+        TWO: THREE.TOUCH.DOLLY_ROTATE,
+      };
     } else {
-      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
-      controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+      controls.mouseButtons = {
+        LEFT: THREE.MOUSE.ROTATE,
+        MIDDLE: THREE.MOUSE.DOLLY,
+        RIGHT: THREE.MOUSE.PAN,
+      };
+      controls.touches = {
+        ONE: THREE.TOUCH.ROTATE,
+        TWO: THREE.TOUCH.DOLLY_PAN,
+      };
     }
     wrap.querySelectorAll('[data-nav]').forEach((b) => {
       b.setAttribute('aria-pressed', b.dataset.nav === mode ? 'true' : 'false');
     });
+    canvas.style.cursor = mode === 'pan' ? 'grab' : 'move';
   }
   applyNavMode('pan');
-  controls.update();
 
-  // Studio lighting matching the video grid
-  const hemi = new THREE.HemisphereLight(0xe4ecff, 0x1a1d24, 0.85);
+  // Warm-key / cool-rim studio lighting matching render_grid2.py
+  const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x382c22, 0.55);
+  hemi.position.set(0, 0, 10);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xffe0c0, 2.25);
-  keyLight.position.set(-4.8, -2.2, 5.2);
+  const keyLight = new THREE.DirectionalLight(0xffdfb8, 2.55);
+  keyLight.position.set(-5.8, -1.9, 5.4);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.camera.left = -3.8;
-  keyLight.shadow.camera.right = 3.8;
-  keyLight.shadow.camera.top = 3.2;
-  keyLight.shadow.camera.bottom = -3.2;
+  keyLight.shadow.camera.left = -3.4;
+  keyLight.shadow.camera.right = 3.4;
+  keyLight.shadow.camera.top = 2.8;
+  keyLight.shadow.camera.bottom = -2.8;
   keyLight.shadow.camera.near = 1.0;
   keyLight.shadow.camera.far = 16.0;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.bias = -0.00045;
+  keyLight.shadow.normalBias = 0.008;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x9bc4ff, 1.15);
-  rimLight.position.set(4.5, 4.6, 3.4);
+  const rimLight = new THREE.DirectionalLight(0x94c0ff, 1.45);
+  rimLight.position.set(4.8, 4.9, 3.5);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xf0f4ff, 0.45);
-  fillLight.position.set(1.2, -4.5, 3.2);
+  const fillLight = new THREE.DirectionalLight(0xf0f5ff, 0.52);
+  fillLight.position.set(1.4, -4.6, 3.4);
   scene.add(fillLight);
 
-  const floorGeo = new THREE.PlaneGeometry(28, 28);
-  const floorMat = new THREE.MeshStandardMaterial({
-    map: makeFloorTexture(),
-    roughness: 0.72,
-    metalness: 0.08,
+  // Smoothly feathered satin studio deck that catches warm/cool speculars and melts into the page shader
+  const floorTex = makeFloorTextures();
+  const floorGeo = new THREE.PlaneGeometry(11.5, 9.2);
+  const floorMat = new THREE.MeshPhysicalMaterial({
+    map: floorTex.map,
+    alphaMap: floorTex.alphaMap,
+    transparent: true,
+    opacity: 0.90,
+    roughness: 0.34,
+    metalness: 0.18,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.32,
+    envMapIntensity: 1.05,
+    depthWrite: false,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
-  floor.position.z = -0.020;
+  floor.position.z = -0.022;
   floor.receiveShadow = true;
   scene.add(floor);
 
   const tileShape = roundedRectShape(manifest.tileHalf, manifest.tileRadius);
   const tileGeo = new THREE.ExtrudeGeometry(tileShape, {
-    depth: 0.015, bevelEnabled: true, bevelThickness: 0.0035, bevelSize: 0.0035, bevelSegments: 3, curveSegments: 10,
+    depth: 0.016,
+    bevelEnabled: true,
+    bevelThickness: 0.0045,
+    bevelSize: 0.0045,
+    bevelSegments: 4,
+    curveSegments: 14,
   });
-  tileGeo.translate(0, 0, -0.0185);
+  tileGeo.translate(0, 0, -0.0205);
 
   const ringShape = roundedRectShape(manifest.tileHalf + 0.015, manifest.tileRadius + 0.014);
   ringShape.holes.push(roundedRectPath(manifest.tileHalf + 0.004, manifest.tileRadius + 0.004));
   const ringGeo = new THREE.ExtrudeGeometry(ringShape, {
-    depth: 0.003, bevelEnabled: false, curveSegments: 10,
+    depth: 0.0035, bevelEnabled: false, curveSegments: 12,
   });
   ringGeo.translate(0, 0, -0.002);
 
@@ -208,22 +318,35 @@ async function initGrid3D() {
   for (const [pk, pm] of Object.entries(manifest.probes)) {
     probeGeos[pk] = decodeMesh(buf, pm, false);
   }
-  const probeMat = new THREE.MeshStandardMaterial({
-    color: PROBE_BLUE, roughness: 0.42, metalness: 0.14,
+  const probeMat = new THREE.MeshPhysicalMaterial({
+    color: PROBE_BLUE,
+    roughness: 0.34,
+    metalness: 0.10,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.26,
+    envMapIntensity: 1.15,
   });
 
-  const shaftGeo = new THREE.CylinderGeometry(0.0055, 0.0055, 1.0, 14);
+  const shaftGeo = new THREE.CylinderGeometry(0.0058, 0.0058, 1.0, 16);
   shaftGeo.rotateZ(-Math.PI / 2);
   shaftGeo.translate(0.5, 0, 0);
-  const headGeo = new THREE.ConeGeometry(0.013, 0.028, 16);
+  const headGeo = new THREE.ConeGeometry(0.0135, 0.029, 18);
   headGeo.rotateZ(-Math.PI / 2);
-  headGeo.translate(0.014, 0, 0);
+  headGeo.translate(0.0145, 0, 0);
   const arrowMat = new THREE.MeshStandardMaterial({
-    color: PB_CORAL, emissive: PB_CORAL, emissiveIntensity: 1.35, roughness: 0.35,
+    color: PB_CORAL,
+    emissive: PB_CORAL,
+    emissiveIntensity: 1.75,
+    roughness: 0.28,
+    metalness: 0.05,
   });
 
   const objMat = new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.62, metalness: 0.04, side: THREE.DoubleSide,
+    vertexColors: true,
+    roughness: 0.52,
+    metalness: 0.05,
+    envMapIntensity: 0.85,
+    side: THREE.DoubleSide,
   });
 
   const SP = manifest.spacing;
@@ -239,10 +362,15 @@ async function initGrid3D() {
     root.position.set(gx, gy, 0);
     scene.add(root);
 
-    const tr = it.tableRgb || [0.35, 0.33, 0.30];
+    const tr = it.tableRgb || [0.46, 0.43, 0.40];
     const padColor = new THREE.Color(srgbToLin(tr[0]), srgbToLin(tr[1]), srgbToLin(tr[2]));
-    const tileMat = new THREE.MeshStandardMaterial({
-      color: padColor, roughness: 0.84, metalness: 0.03,
+    const tileMat = new THREE.MeshPhysicalMaterial({
+      color: padColor,
+      roughness: 0.56,
+      metalness: 0.04,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.40,
+      envMapIntensity: 0.92,
     });
     const tileMesh = new THREE.Mesh(tileGeo, tileMat);
     tileMesh.receiveShadow = true;
@@ -252,7 +380,12 @@ async function initGrid3D() {
     pickables.push(tileMesh);
 
     const ringMat = new THREE.MeshStandardMaterial({
-      color: 0x222630, emissive: PB_CORAL, emissiveIntensity: 0.0, roughness: 0.45, metalness: 0.1,
+      color: 0x262b36,
+      emissive: PB_CORAL,
+      emissiveIntensity: 0.0,
+      roughness: 0.38,
+      metalness: 0.25,
+      envMapIntensity: 1.0,
     });
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.userData.padIdx = idx;
@@ -269,6 +402,33 @@ async function initGrid3D() {
     objGroup.add(oMesh);
     pickables.push(oMesh);
 
+    // Precomputed soft ground contact shadow (moves with sliding objects, anchors articulated assemblies)
+    if (it.shadow) {
+      const shTex = makeContactShadowTexture(buf, it.shadow);
+      const shGeo = new THREE.PlaneGeometry(it.shadow.sx, it.shadow.sy);
+      const shMat = new THREE.MeshBasicMaterial({
+        map: shTex,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      });
+      const shMesh = new THREE.Mesh(shGeo, shMat);
+      if (it.shadow.moving && it.shadow.r0Inv && it.shadow.p0) {
+        const qInv = new THREE.Quaternion(
+          it.shadow.r0Inv[0], it.shadow.r0Inv[1], it.shadow.r0Inv[2], it.shadow.r0Inv[3]
+        );
+        const p0 = new THREE.Vector3(it.shadow.p0[0], it.shadow.p0[1], it.shadow.p0[2]);
+        const cPad = new THREE.Vector3(it.shadow.cx, it.shadow.cy, 0.0014);
+        shMesh.position.copy(cPad).sub(p0).applyQuaternion(qInv);
+        shMesh.quaternion.copy(qInv);
+        objGroup.add(shMesh);
+      } else {
+        shMesh.position.set(it.shadow.cx, it.shadow.cy, 0.0014);
+        root.add(shMesh);
+      }
+    }
+
     let fMesh = null;
     if (it.fixed) {
       const fGeo = decodeMesh(buf, it.fixed, true);
@@ -282,11 +442,21 @@ async function initGrid3D() {
 
     const probeGroup = new THREE.Group();
     root.add(probeGroup);
+    const pm = manifest.probes[it.probeKey];
     const pMesh = new THREE.Mesh(probeGeos[it.probeKey], probeMat);
-    const ps = it.probeTransform.s;
-    const pc = it.probeTransform.c;
-    pMesh.position.set(pc[0] * it.scale, pc[1] * it.scale, pc[2] * it.scale);
-    pMesh.scale.setScalar(ps * it.scale);
+    const oldScale = it.probeTransform.s * it.scale;
+    const oldPos = new THREE.Vector3(
+      it.probeTransform.c[0] * it.scale,
+      it.probeTransform.c[1] * it.scale,
+      it.probeTransform.c[2] * it.scale,
+    );
+    // Pin the probe's front contact tip to the recorded contact point while keeping
+    // the probe body a consistent physical size across all 35 pads.
+    const cadTip = new THREE.Vector3(pm.center[0] + pm.scale[0], pm.center[1], pm.center[2]);
+    const tipGroup = cadTip.clone().multiplyScalar(oldScale).add(oldPos);
+    const normScale = it.category === 'articulated' ? 0.78 : 0.92;
+    pMesh.position.copy(tipGroup).addScaledVector(cadTip, -normScale);
+    pMesh.scale.setScalar(normScale);
     pMesh.castShadow = true;
     pMesh.userData.padIdx = idx;
     probeGroup.add(pMesh);
@@ -300,14 +470,11 @@ async function initGrid3D() {
     root.add(arrowGroup);
 
     const animData = new Float32Array(buf, it.anim.off, it.anim.n * 15);
-    const tipLocal = new THREE.Vector3(
-      it.probeTransform.tip[0] * it.scale,
-      it.probeTransform.tip[1] * it.scale,
-      it.probeTransform.tip[2] * it.scale,
-    );
+    const tipLocal = tipGroup.clone();
+    const radialDist = Math.hypot(gx, gy) / 2.6;
 
     pads.push({
-      idx, item: it, root, gx, gy,
+      idx, item: it, root, gx, gy, radialDist,
       tileMat, padColor, ringMat, objGroup, oMesh, fMesh,
       probeGroup, arrowGroup, shaftMesh, headMesh, tipLocal,
       animData, nFrames: it.anim.n, fps: it.anim.fps,
@@ -334,7 +501,6 @@ async function initGrid3D() {
   }
   controls.addEventListener('start', () => {
     camAnim = null;
-    if (hint) hint.classList.add('faded');
   });
 
   function applyFilter(cat) {
@@ -344,15 +510,15 @@ async function initGrid3D() {
     pads.forEach((p) => {
       const match = (cat === 'all' || p.item.category === cat);
       p.dimmed = !match;
-      const mult = match ? 1.0 : 0.32;
+      const mult = match ? 1.0 : 0.30;
       p.tileMat.color.copy(p.padColor).multiplyScalar(mult);
     });
     if (cat === 'all') {
       flyTo(defaultCam.pos, defaultCam.target);
     } else if (cat === 'sliding') {
-      flyTo(new THREE.Vector3(0.0, -3.2, 2.15), new THREE.Vector3(0.0, -0.70, 0.04));
+      flyTo(new THREE.Vector3(-0.12, -2.85, 1.92), new THREE.Vector3(0.0, -0.72, 0.04));
     } else if (cat === 'articulated') {
-      flyTo(new THREE.Vector3(0.0, -1.65, 2.05), new THREE.Vector3(0.0, 1.05, 0.08));
+      flyTo(new THREE.Vector3(-0.10, -1.35, 1.85), new THREE.Vector3(0.0, 1.05, 0.08));
     }
   }
   wrap.querySelectorAll('[data-filter]').forEach((b) => {
@@ -374,14 +540,6 @@ async function initGrid3D() {
 
   const resetBtn = wrap.querySelector('[data-action="reset"]');
   if (resetBtn) resetBtn.addEventListener('click', () => applyFilter('all'));
-
-  const listEl = document.getElementById('g3d-list');
-  if (listEl) {
-    listEl.innerHTML = manifest.items.map((it) =>
-      '<a class="g3d-chip" href="' + it.href + '">' +
-      '<span class="dot ' + it.category + '"></span>' + it.label + '</a>'
-    ).join('');
-  }
 
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -463,8 +621,9 @@ async function initGrid3D() {
   const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion();
   const _tp = new THREE.Vector3(), _tq = new THREE.Quaternion();
   const _tipW = new THREE.Vector3();
+  const bootTs = performance.now();
 
-  function updatePad(p, simTime) {
+  function updatePad(p, simTime, waveAge) {
     const playDur = Math.max((p.nFrames - 1) / p.fps, 1.0);
     const holdStart = 0.45, holdEnd = 0.90;
     const cycle = holdStart + playDur + holdEnd;
@@ -502,11 +661,10 @@ async function initGrid3D() {
 
       const forceN = D[o0 + 14] * (1 - a) + D[o1 + 14] * a;
       if (forceN > 0.14) {
-        const len = Math.min(0.14, 0.03 + 0.11 * (forceN / p.maxForce));
-        const hl = 0.028;
-        // Arrow ends right above the probe tip, pointing along probe +X into the contact point (matching render_grid2.py)
+        const len = Math.min(0.14, 0.032 + 0.108 * (forceN / p.maxForce));
+        const hl = 0.029;
         _tipW.copy(p.tipLocal).applyQuaternion(_tq).add(_tp);
-        _tipW.z += 0.03 * p.item.scale;
+        _tipW.z += 0.026;
         p.arrowGroup.visible = true;
         p.arrowGroup.position.copy(_tipW);
         p.arrowGroup.quaternion.copy(_tq);
@@ -521,12 +679,19 @@ async function initGrid3D() {
       p.arrowGroup.visible = false;
     }
 
+    // Subtle coral studio welcome wave across the rings on first reveal (like grid3d1201)
+    let waveGlow = 0;
+    if (waveAge < 2.2) {
+      const diff = waveAge - (0.15 + p.radialDist * 0.95);
+      waveGlow = Math.exp(-(diff * diff) / 0.045) * 0.85;
+    }
+
     p.glow += (p.targetGlow - p.glow) * 0.18;
-    p.ringMat.emissiveIntensity = p.glow * 2.2;
-    p.root.position.z = p.glow * 0.012;
+    p.ringMat.emissiveIntensity = Math.max(p.glow * 2.6, waveGlow * 2.0);
+    p.root.position.z = p.glow * 0.016;
   }
 
-  pads.forEach((p) => updatePad(p, 0.8));
+  pads.forEach((p) => updatePad(p, 0.8, 3.0));
 
   let visible = true;
   if ('IntersectionObserver' in window) {
@@ -558,7 +723,8 @@ async function initGrid3D() {
     controls.update();
 
     if (playing) simTime += dt;
-    for (let i = 0; i < pads.length; i++) updatePad(pads[i], simTime);
+    const waveAge = (ts - bootTs) / 1000.0;
+    for (let i = 0; i < pads.length; i++) updatePad(pads[i], simTime, waveAge);
     renderer.render(scene, camera);
   }
   requestAnimationFrame(tick);
@@ -570,7 +736,5 @@ async function initGrid3D() {
 initGrid3D().catch((err) => {
   console.error('Grid3D failed:', err);
   const status = document.getElementById('g3d-status');
-  if (status) status.textContent = '3D view could not load. Use the object list below.';
-  const det = document.getElementById('g3d-list-wrap');
-  if (det) det.open = true;
+  if (status) status.textContent = '3D view could not load.';
 });
