@@ -6,6 +6,21 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>PokeBot: Physics-Ready Digital Twins from a Phone and a Poke</title>
 <meta name="description" content="PokeBot: physics-ready digital twins from a phone and a poke.">
+<script>
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+(function () {
+  function toTop() {
+    if (location.hash) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+  toTop();
+  window.addEventListener('DOMContentLoaded', toTop, { once: true });
+  window.addEventListener('load', toTop, { once: true });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) toTop(); });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"./files/assets/three/three.module.min.js"}}</script>
 <style>
 :root {
@@ -58,34 +73,44 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 var(--s3) var(--s4); }
 main > * { min-width: 0; }
 .teaser { max-width: 1180px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s3); text-align: center; }
 .teaser .plate {
-  background: #ffffff;
+  background: transparent;
   border-radius: 16px;
   overflow: hidden;
   line-height: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 74%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 74%, transparent 100%);
 }
-.teaser .plate video { width: 100%; height: auto; display: block; background: #ffffff; aspect-ratio: 1920 / 1010; }
+.teaser .plate video { width: 100%; height: auto; display: block; background: transparent; aspect-ratio: 1920 / 1010; }
 .teaser-card {
+  position: relative;
   margin-top: var(--s3);
-  padding: 26px 28px 22px;
-  border-radius: 18px;
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  padding: 28px 28px 22px;
+  isolation: isolate;
 }
-.teaser h1 { font: 700 var(--t4)/1.15 var(--f); letter-spacing: -0.015em; margin: 0 auto var(--s1); max-width: 21em; color: #f7f8fc; }
-.teaser .authors { margin: 0 auto 4px; color: var(--fg); font-size: var(--t2); font-weight: 600; }
-.teaser .affil { margin: 0 auto var(--s1); color: var(--mut); font-size: var(--t2); }
+.teaser-card::before {
+  content: "";
+  position: absolute;
+  inset: -24px -64px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 76% at 50% 50%, rgba(10, 11, 15, 0.62) 0%, rgba(10, 11, 15, 0.32) 58%, rgba(10, 11, 15, 0.0) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 42%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 42%, transparent 100%);
+}
+.teaser h1 { font: 700 var(--t4)/1.15 var(--f); letter-spacing: -0.015em; margin: 0 auto var(--s1); max-width: 21em; color: #f8f9fd; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65); }
+.teaser .authors { margin: 0 auto 4px; color: var(--fg); font-size: var(--t2); font-weight: 600; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65); }
+.teaser .affil { margin: 0 auto var(--s1); color: var(--mut); font-size: var(--t2); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); }
 .teaser .authors sup, .teaser .affil sup { font-size: .7em; }
 .teaser .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: var(--s2) auto 0; }
 .teaser .lbtn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 8px 18px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--line);
+  background: rgba(14, 16, 22, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
   color: var(--fg);
   font-size: var(--t2); font-weight: 600; line-height: 1.2; cursor: default;
@@ -95,15 +120,15 @@ main > * { min-width: 0; }
 nav.top {
   position: sticky; top: 0; z-index: 10;
   display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s3);
-  padding: 13px var(--s3); margin: 0 0 var(--s4);
-  background: var(--glass-strong);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line);
+  padding: 14px var(--s3) 20px; margin: 0 0 var(--s3);
+  background: linear-gradient(to bottom, rgba(10, 11, 15, 0.78) 0%, rgba(10, 11, 15, 0.42) 72%, rgba(10, 11, 15, 0.0) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   font-size: var(--t1);
 }
-nav.top a { color: var(--fg); text-decoration: none; font-weight: 600; letter-spacing: 0.01em; transition: color .15s; }
+nav.top a { color: var(--fg); text-decoration: none; font-weight: 600; letter-spacing: 0.01em; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); transition: color .15s; }
 nav.top a:hover { color: var(--accent-text); text-decoration: underline; }
 .cite { font-size: var(--t1); white-space: nowrap; }
 .cite a { text-decoration: none; }
@@ -111,47 +136,63 @@ ol.refs { margin: 0; padding-left: var(--s3); font-size: var(--t1); color: var(-
 ol.refs li { margin: 0 0 var(--s1); padding-left: var(--s1); }
 ol.refs li:target { color: var(--fg); }
 main > section {
-  margin: 0 0 var(--s4);
-  padding: 32px 34px;
-  border-radius: 18px;
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  border: 1px solid var(--line);
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  isolation: isolate;
+  margin: 0 0 64px;
+  padding: 20px 18px;
+}
+main > section::before {
+  content: "";
+  position: absolute;
+  inset: -34px -72px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 76% 74% at 50% 50%, rgba(10, 11, 15, 0.56) 0%, rgba(10, 11, 15, 0.28) 58%, rgba(10, 11, 15, 0.0) 100%);
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 44%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 44%, transparent 100%);
 }
 main > section#objects {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
+  padding: 8px 0;
+}
+main > section#objects::before {
+  display: none;
 }
 main > section#objects > h2 {
+  position: relative;
   display: inline-block;
-  padding: 8px 20px 10px;
-  border-radius: 12px;
-  background: var(--glass);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
-  border: 1px solid var(--line);
-  border-bottom: 2px solid var(--accent);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+  padding-bottom: var(--s1);
+  border-bottom: 1px solid rgba(255, 143, 120, 0.55);
 }
-h2 { font: 700 var(--t3)/1.25 var(--f); margin: 0 0 var(--s3); padding-bottom: var(--s1); border-bottom: 1px solid rgba(255, 143, 120, 0.55); color: #f6f7fb; }
-h3 { font: 700 var(--t2)/1.3 var(--f); margin: 0 0 var(--s1); color: #f4f5f9; }
-p { margin: 0 0 var(--s2); max-width: 72ch; color: var(--fg); }
+main > section#abstract {
+  text-align: center;
+}
+main > section#abstract > h2 {
+  display: inline-block;
+  padding: 0 28px var(--s1);
+}
+main > section#abstract p {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+h2 { font: 700 var(--t3)/1.25 var(--f); margin: 0 0 var(--s3); padding-bottom: var(--s1); border-bottom: 1px solid rgba(255, 143, 120, 0.45); color: #f6f7fb; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+h3 { font: 700 var(--t2)/1.3 var(--f); margin: 0 0 var(--s1); color: #f4f5f9; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55); }
+p { margin: 0 0 var(--s2); max-width: 72ch; color: var(--fg); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.58); }
 .lead { color: var(--mut); margin-bottom: var(--s3); }
 video { width: 100%; height: auto; display: block; border-radius: var(--radius); background: var(--media); }
 figure { margin: 0; min-width: 0; }
-figcaption { font-size: var(--t1); color: var(--mut); margin-top: var(--s1); line-height: 1.45; }
-.hero video { aspect-ratio: 16 / 9; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48); border: 1px solid var(--line); }
+figcaption { font-size: var(--t1); color: var(--mut); margin-top: var(--s1); line-height: 1.45; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }
+.hero video { aspect-ratio: 16 / 9; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52); border: 1px solid rgba(255, 255, 255, 0.08); }
 .card, a.tile {
   display: block;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius);
-  background: rgba(10, 12, 17, 0.55);
+  background: rgba(10, 12, 17, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   padding: 8px;
   min-width: 0;
   color: var(--fg);
@@ -183,8 +224,10 @@ a.tile b { display: block; font-size: var(--t1); font-weight: 600; line-height: 
 .eq {
   font: 20px/1.9 var(--f-math);
   padding: var(--s2) var(--s3); margin: 0 0 var(--s2);
-  border: 1px solid var(--line); border-radius: var(--radius);
-  background: rgba(8, 10, 14, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.07); border-radius: var(--radius);
+  background: rgba(8, 10, 14, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: #f4f6fa;
   overflow-x: auto; white-space: nowrap;
 }
@@ -203,10 +246,12 @@ tr.pbrow td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 td b { font-weight: 700; }
 .vbox {
   position: relative;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius);
   padding: var(--s2);
-  background: rgba(10, 12, 17, 0.56);
+  background: rgba(10, 12, 17, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .vb-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); margin: 0 0 var(--s2); }
 .vb-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.03); }
@@ -288,18 +333,14 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* 3D interactive objects overview (sits directly over the live studio shader background) */
+/* 3D interactive objects & robots overview (blends seamlessly into the wavy carpet shader) */
 .g3d-wrap {
   position: relative;
   width: 100%;
-  height: clamp(500px, 72vh, 700px);
-  border-radius: 18px;
+  height: clamp(540px, 76vh, 740px);
+  border-radius: 20px;
   overflow: hidden;
-  background: radial-gradient(ellipse 75% 70% at 22% 24%, rgba(52, 36, 22, 0.24), transparent 72%),
-              radial-gradient(ellipse 55% 65% at 96% 42%, rgba(20, 38, 68, 0.24), transparent 70%),
-              rgba(8, 10, 14, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: transparent;
   touch-action: none;
   user-select: none;
 }
@@ -343,7 +384,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <body>
 <canvas id="studio-bg" aria-hidden="true"></canvas>
 <section class="teaser" id="top">
-<div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.jpg" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
+<div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.webp" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.webm" type="video/webm"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
 <script>
 (function () { var v = document.getElementById("teaser"); if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.preload = "none"; v.pause(); } })();
 </script>
@@ -434,9 +475,10 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <canvas id="g3d-canvas"></canvas>
 <div class="g3d-bar">
 <div class="g3d-group" role="group" aria-label="Object filter">
-<button type="button" data-filter="all" aria-pressed="true">All (35)</button>
+<button type="button" data-filter="all" aria-pressed="true">All (42)</button>
 <button type="button" data-filter="sliding" aria-pressed="false">Sliding (21)</button>
 <button type="button" data-filter="articulated" aria-pressed="false">Articulated (14)</button>
+<button type="button" data-filter="robot" aria-pressed="false">Robots (7)</button>
 </div>
 <div class="g3d-group" role="group" aria-label="View controls">
 <button type="button" data-nav="pan" aria-pressed="true">Pan</button>
