@@ -394,22 +394,26 @@ async function initGrid3D() {
   fillLight.position.set(1.4, -4.8, 3.6);
   scene.add(fillLight);
 
-  // Wavy carpet-textured studio deck tightly feathered inside the viewport so no box edge shows
+  // Cycles-rendered dark grainy studio floor tightly feathered into the 4K flowing Cycles background
+  const texLoader = new THREE.TextureLoader();
+  const floorTexCycles = texLoader.load(base + 'bg_floor_1k.jpg');
+  floorTexCycles.colorSpace = THREE.SRGBColorSpace;
+  floorTexCycles.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const carpetFloor = makeWavyCarpetFloor();
   const floorGeo = new THREE.PlaneGeometry(8.4, 7.2);
   const floorMat = new THREE.MeshPhysicalMaterial({
-    map: carpetFloor.map,
-    bumpMap: carpetFloor.bumpMap,
-    bumpScale: 0.018,
+    map: floorTexCycles,
+    bumpMap: floorTexCycles,
+    bumpScale: 0.016,
     alphaMap: carpetFloor.alphaMap,
     transparent: true,
-    opacity: 0.78,
-    roughness: 0.74,
+    opacity: 0.80,
+    roughness: 0.72,
     metalness: 0.05,
-    sheen: 0.14,
-    sheenRoughness: 0.75,
+    sheen: 0.18,
+    sheenRoughness: 0.65,
     sheenColor: new THREE.Color(0x6c82a8),
-    envMapIntensity: 0.45,
+    envMapIntensity: 0.50,
     depthWrite: false,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -418,7 +422,6 @@ async function initGrid3D() {
   scene.add(floor);
 
   // Load the real tabletop texture atlas (all 42 real desk/table surfaces in one image)
-  const texLoader = new THREE.TextureLoader();
   const atlasTex = texLoader.load(base + (manifest.atlas || 'pad_atlas.jpg'));
   atlasTex.colorSpace = THREE.SRGBColorSpace;
   atlasTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());

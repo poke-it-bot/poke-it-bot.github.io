@@ -62,9 +62,11 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  object-fit: cover;
   display: block;
   z-index: 0;
   pointer-events: none;
+  background: #0c0d10 url("files/assets/bg_4k.webp") center/cover no-repeat;
 }
 .teaser, nav.top, main { position: relative; z-index: 1; }
 a { color: var(--accent-text); }
@@ -74,11 +76,10 @@ main > * { min-width: 0; }
 .teaser { max-width: 1180px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s3); text-align: center; }
 .teaser .plate {
   background: transparent;
-  border-radius: 16px;
   overflow: hidden;
   line-height: 0;
-  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 74%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 48% 46%, #000 50%, rgba(0, 0, 0, 0.85) 66%, rgba(0, 0, 0, 0.32) 84%, transparent 99%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 48% 46%, #000 50%, rgba(0, 0, 0, 0.85) 66%, rgba(0, 0, 0, 0.32) 84%, transparent 99%);
 }
 .teaser .plate video { width: 100%; height: auto; display: block; background: transparent; aspect-ratio: 1920 / 1010; }
 .teaser-card {
@@ -382,11 +383,18 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 </style>
 </head>
 <body>
-<canvas id="studio-bg" aria-hidden="true"></canvas>
+<video id="studio-bg" autoplay muted loop playsinline preload="auto" poster="files/assets/bg_4k.webp" aria-hidden="true"><source src="files/assets/bg_4k.mp4" type="video/mp4"></video>
 <section class="teaser" id="top">
-<div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.webp" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.webm" type="video/webm"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
+<div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.jpg" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
 <script>
-(function () { var v = document.getElementById("teaser"); if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.preload = "none"; v.pause(); } })();
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    ["teaser", "studio-bg"].forEach(function (id) {
+      var v = document.getElementById(id);
+      if (v) { v.removeAttribute("autoplay"); v.preload = "none"; v.pause(); }
+    });
+  }
+})();
 </script>
 <div class="teaser-card">
 <h1><span class="pb">PokeBot</span>: Physics-Ready Digital Twins from a Phone and a Poke</h1>
@@ -1047,7 +1055,6 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 
 })();
 </script>
-<script defer src="files/assets/studio_bg.js"></script>
 <script type="module" src="files/assets/grid3d_gallery.js"></script>
 </body>
 </html>
