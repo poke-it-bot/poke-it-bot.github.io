@@ -24,16 +24,16 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 <script type="importmap">{"imports":{"three":"./files/assets/three/three.module.min.js"}}</script>
 <style>
 :root {
-  --bg: #0c0d10;
-  --panel: rgba(16, 18, 25, 0.64);
-  --panel-solid: #141720;
-  --glass: rgba(13, 15, 21, 0.62);
-  --glass-strong: rgba(12, 14, 20, 0.78);
-  --fg: #eef0f5;
-  --mut: #a7b0bf;
-  --line: rgba(255, 255, 255, 0.12);
-  --line-soft: rgba(255, 255, 255, 0.08);
-  --media: #090a0d;
+  --bg: #171514;
+  --panel: rgba(28, 25, 23, 0.64);
+  --panel-solid: #1e1b19;
+  --glass: rgba(24, 21, 19, 0.62);
+  --glass-strong: rgba(22, 19, 17, 0.78);
+  --fg: #f3f0ec;
+  --mut: #b7afa7;
+  --line: rgba(255, 245, 235, 0.12);
+  --line-soft: rgba(255, 245, 235, 0.08);
+  --media: #110f0e;
   --accent: #FF8F78;
   --accent-text: #FF8F78;
   --f: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -44,19 +44,19 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; background: #0c0d10; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; background: #171514; }
 body {
   position: relative;
   margin: 0;
-  background-color: #0e1015;
+  background-color: #171514;
   background-image:
-    radial-gradient(ellipse 92% 920px at 14% 280px, rgba(122, 88, 64, 0.22), transparent 72%),
-    radial-gradient(ellipse 88% 960px at 88% 440px, rgba(58, 92, 148, 0.20), transparent 72%),
-    radial-gradient(ellipse 96% 1150px at 50% 1380px, rgba(72, 86, 118, 0.13), transparent 74%),
-    radial-gradient(ellipse 90% 1200px at 18% 2500px, rgba(112, 84, 66, 0.16), transparent 74%),
-    radial-gradient(ellipse 90% 1200px at 84% 3600px, rgba(56, 88, 142, 0.16), transparent 74%),
-    radial-gradient(ellipse 95% 1200px at 20% 4850px, rgba(104, 78, 62, 0.14), transparent 74%),
-    radial-gradient(ellipse 90% 1200px at 82% 5950px, rgba(58, 86, 136, 0.14), transparent 74%);
+    radial-gradient(ellipse 94% 960px at 14% 260px, rgba(154, 114, 82, 0.24), transparent 72%),
+    radial-gradient(ellipse 88% 960px at 88% 440px, rgba(96, 108, 134, 0.16), transparent 72%),
+    radial-gradient(ellipse 96% 1150px at 50% 1380px, rgba(120, 102, 86, 0.14), transparent 74%),
+    radial-gradient(ellipse 92% 1200px at 18% 2500px, rgba(146, 108, 78, 0.18), transparent 74%),
+    radial-gradient(ellipse 90% 1200px at 84% 3600px, rgba(94, 104, 128, 0.15), transparent 74%),
+    radial-gradient(ellipse 95% 1200px at 20% 4850px, rgba(138, 102, 76, 0.16), transparent 74%),
+    radial-gradient(ellipse 90% 1200px at 82% 5950px, rgba(92, 102, 124, 0.14), transparent 74%);
   background-repeat: no-repeat;
   color: var(--fg);
   font: 400 var(--t2)/1.62 var(--f);
@@ -152,9 +152,9 @@ figcaption { font-size: var(--t1); color: var(--mut); margin-top: var(--s1); lin
 .hero video { aspect-ratio: 16 / 9; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52); border: 1px solid rgba(255, 255, 255, 0.08); }
 .card, a.tile {
   display: block;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 245, 235, 0.08);
   border-radius: var(--radius);
-  background: rgba(10, 12, 17, 0.36);
+  background: rgba(24, 21, 19, 0.42);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   padding: 8px;
@@ -188,8 +188,8 @@ a.tile b { display: block; font-size: var(--t1); font-weight: 600; line-height: 
 .eq {
   font: 20px/1.9 var(--f-math);
   padding: var(--s2) var(--s3); margin: 0 0 var(--s2);
-  border: 1px solid rgba(255, 255, 255, 0.07); border-radius: var(--radius);
-  background: rgba(8, 10, 14, 0.34);
+  border: 1px solid rgba(255, 245, 235, 0.08); border-radius: var(--radius);
+  background: rgba(24, 21, 19, 0.40);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #f4f6fa;
@@ -210,10 +210,10 @@ tr.pbrow td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 td b { font-weight: 700; }
 .vbox {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 245, 235, 0.08);
   border-radius: var(--radius);
   padding: var(--s2);
-  background: rgba(10, 12, 17, 0.34);
+  background: rgba(24, 21, 19, 0.40);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
