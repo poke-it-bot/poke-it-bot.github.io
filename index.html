@@ -49,19 +49,43 @@ body {
   position: relative;
   margin: 0;
   background-color: #171514;
-  background-image:
-    radial-gradient(ellipse 94% 960px at 14% 260px, rgba(154, 114, 82, 0.24), transparent 72%),
-    radial-gradient(ellipse 88% 960px at 88% 440px, rgba(96, 108, 134, 0.16), transparent 72%),
-    radial-gradient(ellipse 96% 1150px at 50% 1380px, rgba(120, 102, 86, 0.14), transparent 74%),
-    radial-gradient(ellipse 92% 1200px at 18% 2500px, rgba(146, 108, 78, 0.18), transparent 74%),
-    radial-gradient(ellipse 90% 1200px at 84% 3600px, rgba(94, 104, 128, 0.15), transparent 74%),
-    radial-gradient(ellipse 95% 1200px at 20% 4850px, rgba(138, 102, 76, 0.16), transparent 74%),
-    radial-gradient(ellipse 90% 1200px at 82% 5950px, rgba(92, 102, 124, 0.14), transparent 74%);
-  background-repeat: no-repeat;
   color: var(--fg);
   font: 400 var(--t2)/1.62 var(--f);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+#studio-bg-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #171514;
+}
+#studio-bg-scroll .bg-band {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+#studio-bg-scroll .bg-band:first-child {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+}
+#studio-bg-scroll .bg-band + .bg-band {
+  margin-top: -20%;
+}
+#studio-bg-scroll video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+  filter: blur(18px);
+  transform: scale(1.08);
+  background: #171514;
 }
 .teaser, nav.top, main { position: relative; z-index: 1; }
 a { color: var(--accent-text); }
@@ -346,14 +370,52 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 </style>
 </head>
 <body>
+<div id="studio-bg-scroll" aria-hidden="true"></div>
 <section class="teaser" id="top">
 <div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.jpg" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
 <script>
 (function () {
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
     var tv = document.getElementById("teaser");
     if (tv) { tv.removeAttribute("autoplay"); tv.preload = "none"; tv.pause(); }
   }
+  var wrap = document.getElementById("studio-bg-scroll");
+  if (!wrap) return;
+  var N_BANDS = 6;
+  var io = ("IntersectionObserver" in window && !reduce) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else { v.pause(); }
+    });
+  }, { rootMargin: "260px 0px" }) : null;
+  function fillBgBands() {
+    var w = Math.max(window.innerWidth || 1280, 320);
+    var stepH = Math.max(200, Math.round(w * 9 / 16 * 0.80));
+    var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, window.innerHeight * 2);
+    var need = Math.ceil(docH / stepH) + 1;
+    while (wrap.children.length < need) {
+      var idx = wrap.children.length;
+      var bi = idx % N_BANDS;
+      var band = document.createElement("div");
+      band.className = "bg-band";
+      var v = document.createElement("video");
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.poster = "files/assets/bg_clips/band_" + bi + ".jpg";
+      v.preload = idx === 0 ? "auto" : "none";
+      v.src = "files/assets/bg_clips/band_" + bi + ".mp4";
+      band.appendChild(v);
+      wrap.appendChild(band);
+      if (io) io.observe(v);
+      else if (!reduce && idx === 0) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+  }
+  fillBgBands();
+  window.addEventListener("load", fillBgBands);
+  window.addEventListener("resize", fillBgBands);
 })();
 </script>
 <div class="teaser-card">
