@@ -46,27 +46,22 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; background: #0c0d10; }
 body {
+  position: relative;
   margin: 0;
-  background-color: #0c0d10;
+  background-color: #0e1015;
   background-image:
-    radial-gradient(ellipse 68% 62% at 18% 18%, rgba(64, 44, 28, 0.72), transparent 72%),
-    radial-gradient(ellipse 46% 58% at 102% 44%, rgba(24, 42, 74, 0.65), transparent 70%);
-  background-attachment: fixed;
+    radial-gradient(ellipse 92% 920px at 14% 280px, rgba(122, 88, 64, 0.22), transparent 72%),
+    radial-gradient(ellipse 88% 960px at 88% 440px, rgba(58, 92, 148, 0.20), transparent 72%),
+    radial-gradient(ellipse 96% 1150px at 50% 1380px, rgba(72, 86, 118, 0.13), transparent 74%),
+    radial-gradient(ellipse 90% 1200px at 18% 2500px, rgba(112, 84, 66, 0.16), transparent 74%),
+    radial-gradient(ellipse 90% 1200px at 84% 3600px, rgba(56, 88, 142, 0.16), transparent 74%),
+    radial-gradient(ellipse 95% 1200px at 20% 4850px, rgba(104, 78, 62, 0.14), transparent 74%),
+    radial-gradient(ellipse 90% 1200px at 82% 5950px, rgba(58, 86, 136, 0.14), transparent 74%);
+  background-repeat: no-repeat;
   color: var(--fg);
   font: 400 var(--t2)/1.62 var(--f);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-}
-#studio-bg {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-  display: block;
-  z-index: 0;
-  pointer-events: none;
-  background: #0c0d10 url("files/assets/bg_4k.webp") center/cover no-repeat;
 }
 .teaser, nav.top, main { position: relative; z-index: 1; }
 a { color: var(--accent-text); }
@@ -78,27 +73,14 @@ main > * { min-width: 0; }
   background: transparent;
   overflow: hidden;
   line-height: 0;
-  mask-image: radial-gradient(ellipse 50% 50% at 48% 46%, #000 50%, rgba(0, 0, 0, 0.85) 66%, rgba(0, 0, 0, 0.32) 84%, transparent 99%);
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 48% 46%, #000 50%, rgba(0, 0, 0, 0.85) 66%, rgba(0, 0, 0, 0.32) 84%, transparent 99%);
+  mask-image: radial-gradient(ellipse 50% 50% at 48% 46%, #000 44%, rgba(0, 0, 0, 0.82) 62%, rgba(0, 0, 0, 0.28) 82%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 48% 46%, #000 44%, rgba(0, 0, 0, 0.82) 62%, rgba(0, 0, 0, 0.28) 82%, transparent 98%);
 }
 .teaser .plate video { width: 100%; height: auto; display: block; background: transparent; aspect-ratio: 1920 / 1010; }
 .teaser-card {
   position: relative;
-  margin-top: var(--s3);
-  padding: 28px 28px 22px;
-  isolation: isolate;
-}
-.teaser-card::before {
-  content: "";
-  position: absolute;
-  inset: -24px -64px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse 72% 76% at 50% 50%, rgba(10, 11, 15, 0.62) 0%, rgba(10, 11, 15, 0.32) 58%, rgba(10, 11, 15, 0.0) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 42%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 42%, transparent 100%);
+  margin-top: var(--s2);
+  padding: 12px 24px 16px;
 }
 .teaser h1 { font: 700 var(--t4)/1.15 var(--f); letter-spacing: -0.015em; margin: 0 auto var(--s1); max-width: 21em; color: #f8f9fd; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65); }
 .teaser .authors { margin: 0 auto 4px; color: var(--fg); font-size: var(--t2); font-weight: 600; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65); }
@@ -119,17 +101,14 @@ main > * { min-width: 0; }
 .teaser .lbtn small { font-weight: 400; font-size: .85em; color: var(--mut); }
 .teaser .lbtn svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
 nav.top {
-  position: sticky; top: 0; z-index: 10;
+  position: relative; z-index: 2;
   display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s3);
-  padding: 14px var(--s3) 20px; margin: 0 0 var(--s3);
-  background: linear-gradient(to bottom, rgba(10, 11, 15, 0.78) 0%, rgba(10, 11, 15, 0.42) 72%, rgba(10, 11, 15, 0.0) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  padding: 10px var(--s3) 14px; margin: 0 auto var(--s3);
+  max-width: 1180px;
+  background: transparent;
   font-size: var(--t1);
 }
-nav.top a { color: var(--fg); text-decoration: none; font-weight: 600; letter-spacing: 0.01em; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); transition: color .15s; }
+nav.top a { color: var(--fg); text-decoration: none; font-weight: 600; letter-spacing: 0.01em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); transition: color .15s; }
 nav.top a:hover { color: var(--accent-text); text-decoration: underline; }
 .cite { font-size: var(--t1); white-space: nowrap; }
 .cite a { text-decoration: none; }
@@ -138,27 +117,11 @@ ol.refs li { margin: 0 0 var(--s1); padding-left: var(--s1); }
 ol.refs li:target { color: var(--fg); }
 main > section {
   position: relative;
-  isolation: isolate;
   margin: 0 0 64px;
-  padding: 20px 18px;
-}
-main > section::before {
-  content: "";
-  position: absolute;
-  inset: -34px -72px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse 76% 74% at 50% 50%, rgba(10, 11, 15, 0.56) 0%, rgba(10, 11, 15, 0.28) 58%, rgba(10, 11, 15, 0.0) 100%);
-  backdrop-filter: blur(13px);
-  -webkit-backdrop-filter: blur(13px);
-  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 44%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 44%, transparent 100%);
+  padding: 12px 0;
 }
 main > section#objects {
   padding: 8px 0;
-}
-main > section#objects::before {
-  display: none;
 }
 main > section#objects > h2 {
   position: relative;
@@ -383,16 +346,13 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 </style>
 </head>
 <body>
-<video id="studio-bg" autoplay muted loop playsinline preload="auto" poster="files/assets/bg_4k.webp" aria-hidden="true"><source src="files/assets/bg_4k.mp4" type="video/mp4"></video>
 <section class="teaser" id="top">
 <div class="plate"><video id="teaser" autoplay muted loop playsinline preload="auto" poster="files/media/teaser/teaser_poster.jpg" aria-label="A probe pokes a keyboard and the keyboard slides"><source src="files/media/teaser/teaser.mp4" type="video/mp4"></video></div>
 <script>
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    ["teaser", "studio-bg"].forEach(function (id) {
-      var v = document.getElementById(id);
-      if (v) { v.removeAttribute("autoplay"); v.preload = "none"; v.pause(); }
-    });
+    var tv = document.getElementById("teaser");
+    if (tv) { tv.removeAttribute("autoplay"); tv.preload = "none"; tv.pause(); }
   }
 })();
 </script>
@@ -410,7 +370,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 
 <section id="video" class="hero">
 <h2>Overview video</h2>
-<video controls playsinline preload="metadata" poster="files/media/overview/overview_poster.jpg"><source src="files/media/overview/overview.mp4" type="video/mp4"></video>
+<video controls playsinline preload="none" poster="files/media/overview/overview_poster.jpg"><source src="files/media/overview/overview.mp4" type="video/mp4"></video>
 </section>
 
 <section id="abstract" class="abstract">

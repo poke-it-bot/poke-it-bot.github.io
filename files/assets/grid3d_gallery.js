@@ -394,26 +394,12 @@ async function initGrid3D() {
   fillLight.position.set(1.4, -4.8, 3.6);
   scene.add(fillLight);
 
-  // Cycles-rendered dark grainy studio floor tightly feathered into the 4K flowing Cycles background
+  // Smooth, shadow-catching dark studio floor softly feathered into the gentle page background
   const texLoader = new THREE.TextureLoader();
-  const floorTexCycles = texLoader.load(base + 'bg_floor_1k.jpg');
-  floorTexCycles.colorSpace = THREE.SRGBColorSpace;
-  floorTexCycles.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const carpetFloor = makeWavyCarpetFloor();
   const floorGeo = new THREE.PlaneGeometry(8.4, 7.2);
-  const floorMat = new THREE.MeshPhysicalMaterial({
-    map: floorTexCycles,
-    bumpMap: floorTexCycles,
-    bumpScale: 0.016,
-    alphaMap: carpetFloor.alphaMap,
-    transparent: true,
-    opacity: 0.80,
-    roughness: 0.72,
-    metalness: 0.05,
-    sheen: 0.18,
-    sheenRoughness: 0.65,
-    sheenColor: new THREE.Color(0x6c82a8),
-    envMapIntensity: 0.50,
+  const floorMat = new THREE.ShadowMaterial({
+    color: 0x000000,
+    opacity: 0.42,
     depthWrite: false,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -1049,8 +1035,27 @@ async function initGrid3D() {
   window.__grid3d = { scene, camera, controls, pads, manifest, applyFilter, applyNavMode, cloudsReady: false };
 }
 
-initGrid3D().catch((err) => {
-  console.error('Grid3D failed:', err);
-  const status = document.getElementById('g3d-status');
-  if (status) status.textContent = '3D view could not load.';
-});
+(function startWhenNear() {
+  const wrap = document.getElementById('g3d-wrap');
+  let started = false;
+  function launch() {
+    if (started) return;
+    started = true;
+    initGrid3D().catch((err) => {
+      console.error('Grid3D failed:', err);
+      const status = document.getElementById('g3d-status');
+      if (status) status.textContent = '3D view could not load.';
+    });
+  }
+  if (wrap && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (es[0].isIntersecting) {
+        io.disconnect();
+        launch();
+      }
+    }, { rootMargin: '900px 0px' });
+    io.observe(wrap);
+  } else {
+    launch();
+  }
+})();
