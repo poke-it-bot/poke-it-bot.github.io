@@ -197,10 +197,10 @@ a.tile b { display: block; font-size: var(--t1); font-weight: 600; line-height: 
 .rooms { margin: var(--s2) 0 0; font-size: var(--t1); color: var(--mut); }
 .pfig img {
   display: block; width: 100%; height: auto;
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  border: none;
   border-radius: var(--radius);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+  box-shadow: none;
 }
 .pfig { padding: 0; }
 .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s3); align-items: center; margin: 0 0 var(--s4); }
@@ -426,7 +426,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 </div>
 </section>
 <nav class="top" aria-label="Sections">
-<a href="#video">Video</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#objects">Objects</a><a href="#robot">Robot trials</a><a href="#references">References</a>
+<a href="#video">Video</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#objects">Objects</a><a href="#robot">Robot trials</a>
 </nav>
 <main>
 
@@ -437,7 +437,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 
 <section id="abstract" class="abstract">
 <h2>Abstract</h2>
-<p>Visual reconstruction tools for real2sim recover object shapes <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-2">2</a>]</span>, but appearance alone does not uniquely determine interaction physics properties like friction or mass distribution. We introduce <span class="pb">PokeBot</span>, a cheap and accessible framework which turns human-driven pokes with force reading and single-phone captures into simulator assets rich in interaction physics that are useful for real2sim2real manipulation. <span class="pb">PokeBot</span> provides the missing interaction measurements: a person pushing objects with a US$20 force probe and a phone/tablet with LiDAR depth. Our key insight is that foundation vision models can now recover object geometry and motion from a phone&#x27;s color video and depth <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</span>, while humans can choose informative pushes from our strong object interaction intuitions. Together, these enable system identification with a single force sensor, without motion capture, multi-axis force/torque sensors or robots <span class="cite">[<a href="#ref-4">4</a>, <a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</span>. <span class="pb">PokeBot</span> scales to complex environments and objects. Paired with recent advances in monocular agentic scene-reconstruction methods <span class="cite">[<a href="#ref-7">7</a>]</span>, <span class="pb">PokeBot</span> identifies and produces entire structured scenes with sliding and articulated objects, such as a kitchen counter or an office desk. Across 404 held-out pokes on 35 objects and articulated parts, 21 of them in 3 scanned scenes, the fitted twins cut the unseen interaction motion error by at least 58% compared with assets whose physics come from VLM guesses. We also demonstrate sim2real transfer of <span class="pb">PokeBot</span> assets in 93 real robot rollouts across two different embodiments.</p>
+<p>Visual reconstruction tools for real2sim recover object shapes, but appearance alone does not uniquely determine interaction physics properties like friction or mass distribution. We introduce <span class="pb">PokeBot</span>, a cheap and accessible framework which turns human-driven pokes with force reading and single-phone captures into simulator assets rich in interaction physics that are useful for real2sim2real manipulation. <span class="pb">PokeBot</span> provides the missing interaction measurements: a person pushing objects with a US$20 force probe and a phone/tablet with LiDAR depth. Our key insight is that foundation vision models can now recover object geometry and motion from a phone&#x27;s color video and depth, while humans can choose informative pushes from our strong object interaction intuitions. Together, these enable system identification with a single force sensor, without motion capture, multi-axis force/torque sensors or robots. <span class="pb">PokeBot</span> scales to complex environments and objects. Paired with recent advances in monocular agentic scene-reconstruction methods, <span class="pb">PokeBot</span> identifies and produces entire structured scenes with sliding and articulated objects, such as a kitchen counter or an office desk. Across 404 held-out pokes on 35 objects and articulated parts, 21 of them in 3 scanned scenes, the fitted twins cut the unseen interaction motion error by at least 58% compared with assets whose physics come from VLM guesses. We also demonstrate sim2real transfer of <span class="pb">PokeBot</span> assets in 93 real robot rollouts across two different embodiments.</p>
 </section>
 
 <section id="method">
@@ -456,7 +456,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <div class="step wide">
 <div>
 <h3><b>2</b>Track</h3>
-<p>SAM 3 <span class="cite">[<a href="#ref-8">8</a>]</span> segments each object. SAM 3D <span class="cite">[<a href="#ref-1">1</a>]</span> builds the mesh from one RGB photo and the LiDAR point map. FoundationPose++ <span class="cite">[<a href="#ref-3">3</a>]</span> and MoSE3 <span class="cite">[<a href="#ref-9">9</a>]</span> track the objects through the video.</p>
+<p>SAM 3 segments each object. SAM 3D builds the mesh from one RGB photo and the LiDAR point map. FoundationPose++ and MoSE3 track the objects through the video.</p>
 </div>
 <figure class="pfig"><img src="files/media/fig/tracking.png" alt="The tracking pipeline" loading="lazy"><figcaption>We use RGB + LiDAR for tracking objects and the probe, then CEM for fitting <i>&theta;</i>.</figcaption></figure>
 </div>
@@ -464,8 +464,8 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <div class="step">
 <div>
 <h3><b>3</b>Identify</h3>
-<p>The recorded forces are replayed at the measured contact points in a JAX <span class="cite">[<a href="#ref-10">10</a>]</span> rigid-body simulator.</p>
-<p>A CEM <span class="cite">[<a href="#ref-11">11</a>]</span> search fits each object&#x27;s mass distribution and friction map, or each joint&#x27;s friction and damping, until the simulated motion matches the tracked motion.</p>
+<p>The recorded forces are replayed at the measured contact points in a JAX rigid-body simulator.</p>
+<p>A CEM search fits each object&#x27;s mass distribution and friction map, or each joint&#x27;s friction and damping, until the simulated motion matches the tracked motion.</p>
 <div class="eq"><small>Sliding object</small><i>M</i>(<i>&rho;</i>) <i>q&#776;</i> = <i>J</i>(<i>q</i>, <i>p</i>)<sup>&#8868;</sup> <i>f</i> <i>a</i> &minus; <i>h</i>(<i>q</i>, <i>q&#775;</i>; <i>&mu;</i>, <i>b</i>)</div>
 <div class="eq"><small>Articulated part</small><i>I</i> <i>q&#776;</i> = <i>&tau;</i><sub>probe</sub> + <i>&tau;</i><sub>g</sub>(<i>q</i>) &minus; <i>c</i> <i>q&#775;</i> &minus; <i>&tau;</i><sub>f</sub></div>
 </div>
@@ -475,8 +475,8 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <div class="step">
 <div>
 <h3><b>4</b>Use</h3>
-<p>Robots plan on the resulting assets in the MuJoCo <span class="cite">[<a href="#ref-12">12</a>]</span> simulator and execute on the real objects.</p>
-<p>For multi-object scenes, we also rebuild the whole scene in simulation from one RGB + LiDAR capture, with an extension of REST3D <span class="cite">[<a href="#ref-7">7</a>]</span>.</p>
+<p>Robots plan on the resulting assets in the MuJoCo simulator and execute on the real objects.</p>
+<p>For multi-object scenes, we also rebuild the whole scene in simulation from one RGB + LiDAR capture, with an extension of REST3D.</p>
 </div>
 <figure class="pfig"><img src="files/media/fig/scenes.png" alt="The scene reconstruction steps" loading="lazy"><figcaption>From one RGB + LiDAR capture, a VLM agent segments the objects, places our <span class="pb">PokeBot</span> assets in the scene, and rebuilds a clean model in Blender.</figcaption></figure>
 </div>
@@ -494,7 +494,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <noscript><img src="files/media/fig/vlm_bars.png" alt="Bar charts of the held-out error of PokeBot, a simulator asset library and five VLM guesses" style="width:100%;height:auto"></noscript>
 </div>
 <script type="application/json" id="vb-data">{"order":["fit","lib","opus","fable","gem","gpt","ast"],"models":{"fit":{"n":"PokeBot","c":"#3D6FB6"},"lib":{"n":"MolmoSpaces","c":"#BDBDBD"},"opus":{"n":"Claude Opus 5.5","c":"#E08214","logo":"anthropic"},"fable":{"n":"Claude Fable 5.2","c":"#FDB863","logo":"anthropic"},"gem":{"n":"Gemini 4 Carbon","c":"#807DBA","logo":"googlegemini"},"gpt":{"n":"GPT 5.6 Sol","c":"#238B45","logo":"openai"},"ast":{"n":"GPT 6 Astra","c":"#A1D99B","logo":"openai"}},"groups":["Sliding","Articulated","All"],"panels":[{"id":"a","title":"(a) Simulator asset library","short":"asset library","models":["fit","lib"]},{"id":"b","title":"(b) VLM guess from one photo","short":"one photo","models":["fit","opus","fable","gem","gpt","ast"]},{"id":"c","title":"(c) VLM guess from poke video","short":"poke video","models":["fit","opus","fable","gem","gpt","ast"]}],"v":{"a":{"Sliding":{"fit":25.7,"lib":50.2},"Articulated":{"fit":11.1,"lib":102.5},"All":{"fit":20.3,"lib":63.0}},"b":{"Sliding":{"fit":25.0,"opus":39.4,"fable":56.7,"gem":40.3,"gpt":36.2,"ast":45.5},"Articulated":{"fit":12.3,"opus":58.2,"fable":54.2,"gem":54.7,"gpt":89.4,"ast":78.0},"All":{"fit":20.4,"opus":56.1,"fable":56.7,"gem":51.9,"gpt":56.1,"ast":61.6}},"c":{"Sliding":{"fit":24.7,"opus":47.6,"fable":46.3,"gem":57.0,"gpt":45.5,"ast":64.8},"Articulated":{"fit":8.6,"opus":77.1,"fable":44.2,"gem":54.6,"gpt":84.9,"ast":77.1},"All":{"fit":19.5,"opus":57.0,"fable":46.3,"gem":54.6,"gpt":62.3,"ast":70.2}}},"logos":{"anthropic":"M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z","googlegemini":"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81","openai":"M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"}}</script>
-<figcaption>Held-out error of <span class="pb">PokeBot</span> against a simulator asset library (MolmoSpaces <span class="cite">[<a href="#ref-13">13</a>]</span>) and five VLM guesses (Claude Opus 5.5 <span class="cite">[<a href="#ref-14">14</a>]</span>, Claude Fable 5.2 <span class="cite">[<a href="#ref-15">15</a>]</span>, Gemini 4 Carbon <span class="cite">[<a href="#ref-16">16</a>]</span>, GPT 5.6 Sol <span class="cite">[<a href="#ref-17">17</a>]</span> and GPT 6 Astra <span class="cite">[<a href="#ref-18">18</a>]</span>).</figcaption>
+<figcaption>Held-out error of <span class="pb">PokeBot</span> against a simulator asset library (MolmoSpaces) and five VLM guesses (Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Carbon, GPT 5.6 Sol and GPT 6 Astra).</figcaption>
 </figure>
 <p style="margin-top: var(--s2)">Across 404 held-out pokes on 35 objects and articulated parts, the fitted twins cut the unseen interaction motion error by at least 58% compared with assets whose physics come from VLM guesses. <span class="pb">PokeBot</span> predicts held-out pokes with a median error of 20.4 mm, against 51.9 mm to 61.6 mm for the five VLMs.</p>
 </section>
@@ -574,7 +574,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
 
 <h3 class="group">YAM pushes with a learned policy</h3>
-<p>We run a vision-language-action (VLA) policy, MolmoAct2 <span class="cite">[<a href="#ref-19">19</a>]</span>, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
+<p>We run a vision-language-action (VLA) policy, MolmoAct2, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/contact_story.jpg" src="files/media/robot/contact_story.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>The box task and the monitor task</figcaption></figure></div>
 <div class="rrow" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_box.jpg" src="files/media/robot/wall_box.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 box pushes. Each column is one added push force.</figcaption></figure><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_monitor.jpg" src="files/media/robot/wall_monitor.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 monitor pushes. Each column is one added downward force.</figcaption></figure></div>
 
@@ -583,31 +583,6 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <div class="rrow" style="grid-template-columns: 3.4122fr">
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r7.jpg" src="files/media/robot/r7.mp4" style="aspect-ratio: 3.4122"></video><figcaption>Left: human demonstration. Right: two YAM arms copy it with 16 pushes planned in simulation.</figcaption></figure>
 </div>
-</section>
-
-<section id="references">
-<h2>References</h2>
-<ol class="refs">
-<li id="ref-1">SAM 3D Team et al. SAM 3D: 3Dfy Anything in Images. Preprint, 2025.</li>
-<li id="ref-2">Qiuhong Shen, Xingyi Yang, Xinchao Wang. Anything-3D: Towards Single-view Anything Reconstruction in the Wild. Preprint, 2023.</li>
-<li id="ref-3">FoundationPose++ Contributors. FoundationPose++: Simple Tricks Boost FoundationPose Performance in High-Dynamic Scenes. GitHub repository, 2025.</li>
-<li id="ref-4">Tim Engelbracht et al. ForceTwin: Physics-informed Digital Twins for Robotic Manipulation from Instrumented Human Interaction. Preprint, 2026.</li>
-<li id="ref-5">Kuan-Ting Yu, Maria Bauza, Nima Fazeli, Alberto Rodriguez. More than a Million Ways to Be Pushed: A High-Fidelity Experimental Dataset of Planar Pushing. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2016.</li>
-<li id="ref-6">Nicholas Pfaff et al. Scalable Real2Sim: Physics-Aware Asset Generation Via Robotic Pick-and-Place Setups. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2025.</li>
-<li id="ref-7">Xiaoxuan Ma et al. REST3D: Reconstructing Physically Stable 3D Scenes from a Single Image. SIGGRAPH Asia 2026 Conference Papers, 2026.</li>
-<li id="ref-8">Nicolas Carion et al. SAM 3: Segment Anything with Concepts. International Conference on Learning Representations (ICLR), 2026.</li>
-<li id="ref-9">Jiahuan Cheng et al. MoSE3: Learning World-Space SE(3) at Every Pixel. Advances in Neural Information Processing Systems (NeurIPS), 2026.</li>
-<li id="ref-10">James Bradbury et al. JAX: Composable Transformations of Python+NumPy Programs. 2018.</li>
-<li id="ref-11">Reuven Y. Rubinstein, Dirk P. Kroese. The Cross-Entropy Method: A Unified Approach to Combinatorial Optimization, Monte-Carlo Simulation, and Machine Learning. Springer, 2004.</li>
-<li id="ref-12">Emanuel Todorov, Tom Erez, Yuval Tassa. MuJoCo: A Physics Engine for Model-Based Control. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2012.</li>
-<li id="ref-13">Yejin Kim et al. MolmoSpaces: A Large-Scale Open Ecosystem for Robot Navigation and Manipulation. Preprint, 2026.</li>
-<li id="ref-14">Anthropic. Introducing Claude Opus 5.5. 2026.</li>
-<li id="ref-15">Anthropic. Claude Fable 5.2 and Claude Mythos 5.2. 2026.</li>
-<li id="ref-16">Google. Gemini 4 Carbon: Our next frontier model. 2026.</li>
-<li id="ref-17">OpenAI. Previewing GPT-5.6 Sol. 2026.</li>
-<li id="ref-18">OpenAI. GPT-6 Astra: A new generation of intelligence. 2026.</li>
-<li id="ref-19">Haoquan Fang et al. MolmoAct2: Action Reasoning Models for Real-world Deployment. Preprint, 2026.</li>
-</ol>
 </section>
 
 </main>
