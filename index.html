@@ -348,6 +348,7 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
   main > section { margin-bottom: 40px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1); }
   .rrow, .rplots { grid-template-columns: minmax(0, 1fr) !important; }
+  .rrow.keep3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: var(--s1); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -641,24 +642,36 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <h2>Robot trials</h2>
 <p>We validate <span class="pb">PokeBot</span> assets by using them to plan real-world robot tasks in simulation, then deploying the plans on real robots.</p>
 
-<h3 class="group">UR5 strikes</h3>
-<p>A UR5 strikes an object so that it slides to a target. We plan the strike speed in simulation on the <span class="pb">PokeBot</span> asset.</p>
-<div class="rrow" style="grid-template-columns: 2.4427fr 3.1068fr">
-<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r1.jpg" src="files/media/robot/r1.mp4" style="aspect-ratio: 2.4427"></video><figcaption>One strike. Left: real robot. Right: the same strike in the PokeBot simulation.</figcaption></figure>
-<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r2.jpg" src="files/media/robot/r2.mp4" style="aspect-ratio: 3.1068"></video><figcaption>A strike closes a microwave door. Left: PokeBot simulation. Right: all 4 real strikes.</figcaption></figure>
-</div>
-<div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
-
 <h3 class="group">YAM pushes with a learned policy</h3>
 <p>We run a vision-language-action (VLA) policy, MolmoAct2, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/contact_story.jpg" src="files/media/robot/contact_story.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>The box task and the monitor task</figcaption></figure></div>
 <div class="rrow" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_box.jpg" src="files/media/robot/wall_box.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 box pushes. Each column is one added push force.</figcaption></figure><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_monitor.jpg" src="files/media/robot/wall_monitor.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 monitor pushes. Each column is one added downward force.</figcaption></figure></div>
+
+<h3 class="group">Force expectations for a home robot</h3>
+<p>A home robot often cannot see what is inside a box or behind a door. It must know how much force a push should take, so that it can stop when something is wrong, such as a foot that blocks the box or a person behind the door. We set the robot's force limit from the <span class="pb">PokeBot</span> asset and compare it with a limit from a VLM guess.</p>
+<!-- DexMate story video: added later -->
+<div class="rrow keep3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 860px; margin-left: auto; margin-right: auto">
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/motiv_box.jpg" src="files/media/robot/dexmate/motiv_box.mp4" style="aspect-ratio: 540 / 960"></video></figure>
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/motiv_door.jpg" src="files/media/robot/dexmate/motiv_door.mp4" style="aspect-ratio: 540 / 960"></video></figure>
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/blocking_the_robot_while_it_turns_box_turns_on_safety_filter.jpg" src="files/media/robot/dexmate/blocking_the_robot_while_it_turns_box_turns_on_safety_filter.mp4" style="aspect-ratio: 540 / 960"></video></figure>
+</div>
+<div class="rrow" style="grid-template-columns: 1fr 1fr; align-items: start"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/wall_door_wide.jpg" src="files/media/robot/dexmate/wall_door_wide.mp4" style="aspect-ratio: 1440 / 1024"></video><figcaption>All 10 door pushes. Top: force limit from a VLM guess. Bottom: force limit from the <span class="pb">PokeBot</span> fit.</figcaption></figure>
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/wall_boxturn_wide.jpg" src="files/media/robot/dexmate/wall_boxturn_wide.mp4" style="aspect-ratio: 1440 / 1024"></video><figcaption>10 box turns. Top: force limit from a VLM guess. Bottom: force limit from the <span class="pb">PokeBot</span> fit.</figcaption></figure></div>
 
 <h3 class="group">YAM retargeting</h3>
 <p>We retarget a human demonstration by planning entirely in simulation on <span class="pb">PokeBot</span> assets and then deploying zero-shot on two YAM arms.</p>
 <div class="rrow" style="grid-template-columns: 3.4122fr">
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r7.jpg" src="files/media/robot/r7.mp4" style="aspect-ratio: 3.4122"></video><figcaption>Left: human demonstration. Right: two YAM arms copy it with 16 pushes planned in simulation.</figcaption></figure>
 </div>
+
+<h3 class="group">UR5 strikes</h3>
+<p>A UR5 strikes an object so that it slides to a target. We plan the strike speed in simulation on the <span class="pb">PokeBot</span> asset.</p>
+<div class="rrow" style="grid-template-columns: 2.4427fr 3.1068fr">
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r1_simleft.jpg" src="files/media/robot/r1_simleft.mp4" style="aspect-ratio: 2.4427"></video><figcaption>One strike. Left: the strike planned in the PokeBot simulation. Right: the real robot.</figcaption></figure>
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r2.jpg" src="files/media/robot/r2.mp4" style="aspect-ratio: 3.1068"></video><figcaption>A strike closes a microwave door. Left: PokeBot simulation. Right: all 4 real strikes.</figcaption></figure>
+</div>
+<div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
+
 </section>
 
 <section id="citation">
