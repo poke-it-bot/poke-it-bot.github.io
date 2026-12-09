@@ -330,9 +330,9 @@ async function initGrid3D() {
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.08, 65);
   camera.up.set(0, 0, 1);
-  // Fit all 42 pads (7x6 grid: 35 objects + 7 robot simulation tasks) cleanly in view
+  // Fit all 45 pads (7x7 grid: 35 objects + 10 robot simulation tasks) cleanly in view
   const defaultCam = {
-    pos: new THREE.Vector3(0.0, -5.25, 3.65),
+    pos: new THREE.Vector3(0.0, -5.95, 4.12),
     target: new THREE.Vector3(0.0, -0.02, 0.04),
   };
   camera.position.copy(defaultCam.pos);
@@ -736,11 +736,11 @@ async function initGrid3D() {
     if (cat === 'all') {
       flyTo(defaultCam.pos, defaultCam.target);
     } else if (cat === 'sliding') {
-      flyTo(new THREE.Vector3(0.0, -3.55, 2.25), new THREE.Vector3(0.0, -1.05, 0.04));
+      flyTo(new THREE.Vector3(0.0, -3.90, 2.25), new THREE.Vector3(0.0, -1.40, 0.04));
     } else if (cat === 'articulated') {
-      flyTo(new THREE.Vector3(0.0, -1.80, 2.05), new THREE.Vector3(0.0, 0.70, 0.08));
+      flyTo(new THREE.Vector3(0.0, -1.80, 2.05), new THREE.Vector3(0.0, 0.35, 0.08));
     } else if (cat === 'robot') {
-      flyTo(new THREE.Vector3(0.0, -0.55, 1.90), new THREE.Vector3(0.0, 1.75, 0.14));
+      flyTo(new THREE.Vector3(0.0, -0.75, 2.45), new THREE.Vector3(0.0, 1.75, 0.14));
     }
   }
   wrap.querySelectorAll('[data-filter]').forEach((b) => {
