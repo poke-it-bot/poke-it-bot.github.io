@@ -106,6 +106,34 @@ main > * { min-width: 0; }
   margin-top: var(--s2);
   padding: 12px 24px 16px;
 }
+/* CoRL tag: glossy pill, spring-damper poke. */
+.corl-wrap { perspective: 520px; display: flex; justify-content: center; margin: 0 auto 12px; }
+.corl-tag {
+  --rx: 0deg; --ry: 0deg; --dent: 0; --px: 50%; --py: 50%; --hx: 30%; --hy: 20%; --sc: 1;
+  position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 10px;
+  border: 0; border-radius: 999px; cursor: pointer; font: 700 13px/1 var(--f); letter-spacing: .02em; color: #3a0e05;
+  background: linear-gradient(180deg, #ff9f8a 0%, #ff8f78 38%, #d9604a 100%);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.65), inset 0 -3px 5px rgba(120,30,15,.55), 0 1px 0 #a8402e, 0 6px 0 -1px #8a3222, 0 12px 22px rgba(0,0,0,.55), 0 0 26px rgba(255,143,120,.22);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc)); transform-style: preserve-3d; overflow: hidden;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; text-shadow: 0 1px 0 rgba(255,255,255,.4);
+}
+.corl-tag::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--hx) var(--hy), rgba(255,255,255,.55) 0, rgba(255,255,255,.12) 38%, transparent 62%);
+}
+.corl-tag::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0, rgba(255,255,255,.7) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg); animation: corlSweep 4.2s ease-in-out infinite;
+}
+@keyframes corlSweep { 0%, 55% { transform: translateX(-160%) skewX(-18deg); } 100% { transform: translateX(380%) skewX(-18deg); } }
+.corl-dent { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--dent);
+  background: radial-gradient(circle at var(--px) var(--py), rgba(70,12,4,.95) 0, rgba(70,12,4,.55) 28%, transparent 62%); }
+.corl-tag img { width: 24px; height: 24px; display: block; filter: drop-shadow(0 2px 2px rgba(90,20,8,.55)); position: relative; }
+.corl-tag span.t { position: relative; white-space: nowrap; }
+.corl-tag:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .corl-tag::after { animation: none; opacity: 0; } }
+@media (max-width: 720px) { .corl-wrap { margin-bottom: 10px; } .corl-tag { font-size: 12px; padding: 5px 14px 5px 9px; } .corl-tag img { width: 22px; height: 22px; } }
 .teaser h1 { font: 700 var(--t4)/1.15 var(--f); letter-spacing: -0.015em; margin: 0 auto var(--s1); max-width: 21em; color: #f8f9fd; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65); }
 .teaser .authors { margin: 0 auto 4px; color: var(--fg); font-size: var(--t2); font-weight: 600; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65); }
 .teaser .affil { margin: 0 auto var(--s1); color: var(--mut); font-size: var(--t2); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); }
@@ -421,6 +449,42 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 })();
 </script>
 <div class="teaser-card">
+<!-- Emoji: Party Popper, Microsoft Fluent Emoji 3D, MIT licence (github.com/microsoft/fluentui-emoji). -->
+<div class="corl-wrap"><button type="button" class="corl-tag" id="corlTag" aria-label="CoRL Late Breaking 2026"><span class="corl-dent"></span><img src="files/assets/corl_party_3d.png" alt="" width="24" height="24"><span class="t">CoRL Late Breaking 2026</span></button></div>
+<script>
+(function () {
+  var el = document.getElementById("corlTag"); if (!el) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Spring-damper state per channel: [position, velocity, target].
+  var S = { rx: [0, 0, 0], ry: [0, 0, 0], d: [0, 0, 0] }, K = 140, C = reduce ? 40 : 7, raf = 0, last = 0, hover = false;
+  function set(n, v) { el.style.setProperty(n, v); }
+  function tick(t) {
+    var dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t; var moving = false;
+    for (var k in S) {
+      var s = S[k]; s[1] += (K * (s[2] - s[0]) - C * s[1]) * dt; s[0] += s[1] * dt;
+      if (Math.abs(s[1]) > 0.01 || Math.abs(s[2] - s[0]) > 0.01) moving = true;
+    }
+    set("--rx", S.rx[0].toFixed(2) + "deg"); set("--ry", S.ry[0].toFixed(2) + "deg");
+    set("--dent", Math.max(0, S.d[0]).toFixed(3)); set("--sc", (1 - 0.06 * S.d[0]).toFixed(3));
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  }
+  function go() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function rel(e) { var r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+  function aim(p, amt) { S.ry[2] = (p[0] - 0.5) * 2 * amt; S.rx[2] = -(p[1] - 0.5) * 2 * amt * 1.6; set("--hx", (p[0] * 100).toFixed(0) + "%"); set("--hy", (p[1] * 100).toFixed(0) + "%"); }
+  el.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; hover = true; aim(rel(e), 9); go(); });
+  el.addEventListener("pointerleave", function () { hover = false; S.rx[2] = 0; S.ry[2] = 0; S.d[2] = 0; set("--hx", "30%"); set("--hy", "20%"); go(); });
+  el.addEventListener("pointerdown", function (e) {
+    var p = rel(e); set("--px", (p[0] * 100).toFixed(0) + "%"); set("--py", (p[1] * 100).toFixed(0) + "%");
+    aim(p, 16); S.d[2] = 1; S.d[1] += 2;
+    if (!reduce) { S.ry[1] += (p[0] - 0.5) * 60; S.rx[1] -= (p[1] - 0.5) * 60; }
+    go();
+  });
+  function up() { S.d[2] = 0; if (!hover) { S.rx[2] = 0; S.ry[2] = 0; } else { S.rx[2] *= 0.5; S.ry[2] *= 0.5; } go(); }
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set("--px", "50%"); set("--py", "50%"); S.d[2] = 1; S.d[1] += 2; go(); } });
+  el.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") up(); });
+})();
+</script>
 <h1><span class="pb">PokeBot</span>: Physics-Ready Digital Twins from a Phone and a Poke</h1>
 <p class="authors"><a href="https://yuzecai.com/">Yuze&nbsp;Cai</a><sup>1</sup>, <a href="https://zehaowen.com/">Zehao&nbsp;Wen</a><sup>1</sup>, <a href="https://www.linkedin.com/in/justinely316/">Justin&nbsp;Ely</a><sup>1</sup>, <a href="https://48tuhin-jpg.github.io">Tuhin&nbsp;Basu</a><sup>1</sup>, <a href="https://offjangir.github.io">Yash&nbsp;Jangir</a><sup>1</sup>, <a href="https://homangab.github.io/">Homanga&nbsp;Bharadhwaj</a><sup>1</sup></p>
 <p class="affil"><sup>1</sup>Johns Hopkins University</p>
