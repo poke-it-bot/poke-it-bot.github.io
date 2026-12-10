@@ -90,7 +90,12 @@ body {
 }
 .teaser, nav.top, main { position: relative; z-index: 1; }
 a { color: var(--accent-text); }
-.pb { color: var(--accent-text); font-weight: 700; letter-spacing: .01em; }
+@font-face { font-family: "Mochiy Pop One"; src: url("files/assets/fonts/mochiy-pop-one-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+.pb { text-shadow: none; font-family: "Mochiy Pop One", var(--f); font-weight: 400; font-size: 0.92em; letter-spacing: .01em; color: #FF8F78; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .pb { background: linear-gradient(180deg, #FF8F78 0%, #FFAA4C 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+}
+h1 .pb { font-size: 1em; filter: drop-shadow(0.04em 0.04em 0 #B36352); }
 main { max-width: 1180px; margin: 0 auto; padding: 0 var(--s3) var(--s4); }
 main > * { min-width: 0; }
 .teaser { max-width: 1180px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s3); text-align: center; }
