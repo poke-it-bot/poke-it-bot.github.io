@@ -511,7 +511,7 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
 </div>
 </section>
 <nav class="top" aria-label="Sections">
-<a href="#video">Video</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#objects">Objects</a><a href="#robot">Robot trials</a><a href="#citation">BibTeX</a>
+<a href="#video">Video</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#objects">Objects &amp; Robot Trials</a><a href="#citation">BibTeX</a>
 </nav>
 <main>
 
@@ -584,7 +584,7 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
 </section>
 
 <section id="objects">
-<h2>Objects</h2>
+<h2>Objects &amp; Robot Trials</h2>
 <div class="g3d-wrap" id="g3d-wrap" data-base="files/assets/grid3d/">
 <canvas id="g3d-canvas"></canvas>
 <div class="g3d-bar">
@@ -643,13 +643,10 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
 <a class="tile" href="files/objects/heavy_box.html"><b>Heavy box</b></a>
 </div>
 </noscript>
-</section>
 
-<section id="robot">
-<h2>Robot trials</h2>
-<p>We validate <span class="pb">PokeBot</span> assets by using them to plan real-world robot tasks in simulation, then deploying the plans on real robots.</p>
+<div id="robot" style="margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line)">
 
-<h3 class="group">YAM pushes with a learned policy</h3>
+<h3 class="group" style="margin-top: 0; border-top: 0; padding-top: 0">YAM pushes with a learned policy</h3>
 <p>We run a vision-language-action (VLA) policy, MolmoAct2, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/contact_story.jpg" src="files/media/robot/contact_story.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>The box task and the monitor task</figcaption></figure></div>
 <details class="wall">
@@ -663,7 +660,7 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
 <div class="rrow keep3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 860px; margin-left: auto; margin-right: auto">
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/motiv_box.jpg" src="files/media/robot/dexmate/motiv_box.mp4" style="aspect-ratio: 540 / 960"></video></figure>
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/motiv_door.jpg" src="files/media/robot/dexmate/motiv_door.mp4" style="aspect-ratio: 540 / 960"></video></figure>
-<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/blocking_the_robot_while_it_turns_box_turns_on_safety_filter.jpg" src="files/media/robot/dexmate/blocking_the_robot_while_it_turns_box_turns_on_safety_filter.mp4" style="aspect-ratio: 540 / 960"></video></figure>
+<figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/motiv_turn.jpg" src="files/media/robot/dexmate/motiv_turn.mp4" style="aspect-ratio: 540 / 960"></video></figure>
 </div>
 <details class="wall">
 <summary>Show all door pushes and box turns</summary>
@@ -692,6 +689,7 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
 </details>
 
+</div>
 </section>
 
 <section id="citation">
