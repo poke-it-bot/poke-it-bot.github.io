@@ -336,6 +336,13 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 .rrow { display: grid; gap: var(--s2); margin: 0 0 var(--s2); }
 .rplots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s3); align-items: start; }
 .rplots p { margin: var(--s1) 0 0; font-size: var(--t1); }
+details.wall { margin: 0 0 var(--s2); }
+details.wall > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 8px 4px; margin-bottom: var(--s1); color: var(--accent-text); font-weight: 600; list-style: none; }
+details.wall > summary::-webkit-details-marker { display: none; }
+details.wall > summary::before { content: ""; width: 0; height: 0; border-left: 7px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform .15s; }
+details.wall[open] > summary::before { transform: rotate(90deg); }
+details.wall > summary:hover { text-decoration: underline; }
+details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 @media (max-width: 1000px) {
   .step { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
 }
@@ -645,7 +652,10 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <h3 class="group">YAM pushes with a learned policy</h3>
 <p>We run a vision-language-action (VLA) policy, MolmoAct2, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/contact_story.jpg" src="files/media/robot/contact_story.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>The box task and the monitor task</figcaption></figure></div>
+<details class="wall">
+<summary>Show all 30 box pushes and 30 monitor pushes</summary>
 <div class="rrow" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_box.jpg" src="files/media/robot/wall_box.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 box pushes. Each column is one added push force.</figcaption></figure><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_monitor.jpg" src="files/media/robot/wall_monitor.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 monitor pushes. Each column is one added downward force.</figcaption></figure></div>
+</details>
 
 <h3 class="group">Force expectations for a home robot</h3>
 <p>A home robot often cannot see what is inside a box or behind a door. It must know how much force a push should take, so that it can stop when something is wrong, such as a foot that blocks the box or a person behind the door. We set the robot's force limit from the <span class="pb">PokeBot</span> asset and compare it with a limit from a VLM guess.</p>
@@ -655,8 +665,11 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/motiv_door.jpg" src="files/media/robot/dexmate/motiv_door.mp4" style="aspect-ratio: 540 / 960"></video></figure>
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/blocking_the_robot_while_it_turns_box_turns_on_safety_filter.jpg" src="files/media/robot/dexmate/blocking_the_robot_while_it_turns_box_turns_on_safety_filter.mp4" style="aspect-ratio: 540 / 960"></video></figure>
 </div>
+<details class="wall">
+<summary>Show all door pushes and box turns</summary>
 <div class="rrow" style="grid-template-columns: 1fr 1fr; align-items: start"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/wall_door_wide.jpg" src="files/media/robot/dexmate/wall_door_wide.mp4" style="aspect-ratio: 1440 / 1024"></video><figcaption>All 10 door pushes. Top: force limit from a VLM guess. Bottom: force limit from the <span class="pb">PokeBot</span> fit.</figcaption></figure>
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/wall_boxturn_wide.jpg" src="files/media/robot/dexmate/wall_boxturn_wide.mp4" style="aspect-ratio: 1440 / 1024"></video><figcaption>10 box turns. Top: force limit from a VLM guess. Bottom: force limit from the <span class="pb">PokeBot</span> fit.</figcaption></figure></div>
+</details>
 
 <h3 class="group">YAM retargeting</h3>
 <p>We retarget a human demonstration by planning entirely in simulation on <span class="pb">PokeBot</span> assets and then deploying zero-shot on two YAM arms.</p>
@@ -666,11 +679,18 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 
 <h3 class="group">UR5 strikes</h3>
 <p>A UR5 strikes an object so that it slides to a target. We plan the strike speed in simulation on the <span class="pb">PokeBot</span> asset.</p>
+<details class="wall">
+<summary>Show the analysis: when is vision without force enough?</summary>
+<div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/ur5_analysis.jpg" src="files/media/robot/ur5_analysis.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>When is vision without force enough? Contact against coast, tested with UR5 strikes.</figcaption></figure></div>
+</details>
 <div class="rrow" style="grid-template-columns: 2.4427fr 3.1068fr">
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r1_simleft.jpg" src="files/media/robot/r1_simleft.mp4" style="aspect-ratio: 2.4427"></video><figcaption>One strike. Left: the strike planned in the PokeBot simulation. Right: the real robot.</figcaption></figure>
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r2.jpg" src="files/media/robot/r2.mp4" style="aspect-ratio: 3.1068"></video><figcaption>A strike closes a microwave door. Left: PokeBot simulation. Right: all 4 real strikes.</figcaption></figure>
 </div>
+<details class="wall">
+<summary>Show all 28 strikes</summary>
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
+</details>
 
 </section>
 
@@ -702,15 +722,21 @@ h3.group::before { content: ""; display: inline-block; width: 6px; height: 0.9em
 <script>
 (function () {
   var vids = document.querySelectorAll("video[data-auto]");
+  function closed(v) { var d = v.closest("details"); return !!d && !d.open; }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+        if (e.isIntersecting && !closed(v)) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
       });
     }, { threshold: 0.25, rootMargin: "120px 0px" });
     vids.forEach(function (v) { io.observe(v); });
   }
+  document.querySelectorAll("details.wall").forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      d.querySelectorAll("video[data-auto]").forEach(function (v) { if (!d.open) { v.pause(); } });
+    });
+  });
 })();
 </script>
 <script>
