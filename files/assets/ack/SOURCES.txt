@@ -1,0 +1,6 @@
+Logo sources for the Acknowledgements section. Files are the originals as downloaded.
+dexmate-logo.png        https://www.dexmate.com/dexmate-logo.png  (link found on https://dexmate.ai)
+nsf-logo-desktop.png    https://www.nsf.gov/themes/custom/nsf_theme/components/molecules/logo/logo-desktop.png
+nsf-logo-wordmark.svg   https://www.nsf.gov/themes/custom/nsf_theme/components/molecules/logo/logo-wordmark.svg  (not used on the page)
+access-logo.svg         https://access-ci.org/wp-content/uploads/2022/07/access-logo.svg
+B3 Lab and Sci-Phy Lab  no logo file found. The page shows a text badge with the lab name.

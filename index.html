@@ -423,6 +423,17 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
   .bibbox pre { padding: var(--s1) var(--s2) var(--s2); }
 }
 .av-b { height: 1.25em; width: auto; vertical-align: -0.28em; margin: 0 0.04em 0 0.14em; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
+.ack p { max-width: 72ch; }
+.ack-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 22px 0 0; }
+.ack-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; min-width: 132px; padding: 16px 20px 12px; border-radius: 14px; background: #f7f4ef; color: #2a2522; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: transform .2s ease, box-shadow .2s ease; }
+.ack-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45); }
+.ack-card .mark { height: 40px; display: flex; align-items: center; justify-content: center; }
+a.ack-card { text-decoration: none; color: inherit; }
+.ack-card .mark img { mix-blend-mode: multiply; height: 40px; width: auto; max-width: 180px; display: block; }
+.ack-card .badge { font: 800 19px/1 var(--f); letter-spacing: -0.01em; color: #c24a35; padding: 8px 12px; border: 2px solid #FF8F78; border-radius: 10px; background: #fff2ec; white-space: nowrap; }
+.ack-card .lab { font-size: 13px; font-weight: 600; color: #5a524c; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .ack-card { transition: none; } .ack-card:hover { transform: none; } }
+@media (max-width: 720px) { .ack-row { gap: 10px; } .ack-card { flex: 1 1 calc(50% - 10px); min-width: 0; padding: 12px 10px 10px; } .ack-card .badge { font-size: 16px; } }
 </style>
 </head>
 <body>
@@ -696,6 +707,18 @@ details.wall > summary:focus-visible { outline: 2px solid var(--accent); outline
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_strikes.jpg" src="files/media/robot/wall_strikes.mp4" style="aspect-ratio: 1280 / 476"></video><figcaption>All 28 strikes. Object and target slide in body lengths displayed.</figcaption></figure></div>
 </details>
 
+</div>
+</section>
+
+<section id="acknowledgements" class="ack">
+<h2>Acknowledgements</h2>
+<p>Thank you! We are grateful to the members of the B3 Lab and the <a href="https://sciphylab.org/">Sci-Phy Lab</a> for their insights. We thank DexMate for generously providing the Vega robot used in our home-robot experiments. This work used compute resources through allocation CIS262671 from the Advanced Cyberinfrastructure Coordination Ecosystem: Services &amp; Support (ACCESS) program, which is supported by U.S. National Science Foundation grants #2138259, #2138286, #2138307, #2137603, and #2138296.</p>
+<div class="ack-row">
+<div class="ack-card"><div class="mark"><span class="badge">B3 Lab</span></div><div class="lab">B3 Lab</div></div>
+<a class="ack-card" href="https://sciphylab.org/"><div class="mark"><span class="badge">Sci-Phy Lab</span></div><div class="lab">Sci-Phy Lab</div></a>
+<div class="ack-card"><div class="mark"><img src="files/assets/ack/dexmate-logo.png" alt="DexMate logo" height="40"></div><div class="lab">DexMate</div></div>
+<div class="ack-card"><div class="mark"><img src="files/assets/ack/nsf-logo-desktop.png" alt="NSF logo" height="40"></div><div class="lab">NSF</div></div>
+<div class="ack-card"><div class="mark"><img src="files/assets/ack/access-logo.svg" alt="ACCESS logo" height="40"></div><div class="lab">ACCESS</div></div>
 </div>
 </section>
 
