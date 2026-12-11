@@ -664,7 +664,7 @@ a.ack-card { text-decoration: none; color: inherit; }
 
 <div id="robot" style="margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line)">
 
-<h3 class="group" style="margin-top: 0; border-top: 0; padding-top: 0">YAM pushes with a learned policy</h3>
+<h3 class="group" id="robot-yam-policy" style="margin-top: 0; border-top: 0; padding-top: 0">YAM pushes with a learned policy</h3>
 <p>We run a vision-language-action (VLA) policy, MolmoAct2, with feedforward force planned from the <span class="pb">PokeBot</span> assets in simulation.</p>
 <div class="rrow" style="grid-template-columns: 1fr"><figure class="card"><video controls muted playsinline preload="none" poster="files/media/robot/contact_story.jpg" src="files/media/robot/contact_story.mp4" style="aspect-ratio: 16 / 9"></video><figcaption>The box task and the monitor task</figcaption></figure></div>
 <details class="wall">
@@ -672,7 +672,7 @@ a.ack-card { text-decoration: none; color: inherit; }
 <div class="rrow" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_box.jpg" src="files/media/robot/wall_box.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 box pushes. Each column is one added push force.</figcaption></figure><figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/wall_monitor.jpg" src="files/media/robot/wall_monitor.mp4" style="aspect-ratio: 1280 / 764"></video><figcaption>All 30 monitor pushes. Each column is one added downward force.</figcaption></figure></div>
 </details>
 
-<h3 class="group">Force expectations for a home robot</h3>
+<h3 class="group" id="robot-dexmate">Force expectations for a home robot</h3>
 <p>A home robot often cannot see what is inside a box or behind a door. It must know how much force a push should take, so that it can stop when something is wrong, such as a foot that blocks the box or a person behind the door. We set the robot's force limit from the <span class="pb">PokeBot</span> asset and compare it with a limit from a VLM guess.</p>
 <!-- DexMate story video: added later -->
 <div class="rrow keep3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 860px; margin-left: auto; margin-right: auto">
@@ -686,13 +686,13 @@ a.ack-card { text-decoration: none; color: inherit; }
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/dexmate/wall_boxturn_wide.jpg" src="files/media/robot/dexmate/wall_boxturn_wide.mp4" style="aspect-ratio: 1440 / 1024"></video><figcaption>10 box turns. Top: force limit from a VLM guess. Bottom: force limit from the <span class="pb">PokeBot</span> fit.</figcaption></figure></div>
 </details>
 
-<h3 class="group">YAM retargeting</h3>
+<h3 class="group" id="robot-yam-retarget">YAM retargeting</h3>
 <p>We retarget a human demonstration by planning entirely in simulation on <span class="pb">PokeBot</span> assets and then deploying zero-shot on two YAM arms.</p>
 <div class="rrow" style="grid-template-columns: 3.4122fr">
 <figure class="card"><video data-auto muted loop playsinline preload="none" poster="files/media/robot/r7.jpg" src="files/media/robot/r7.mp4" style="aspect-ratio: 3.4122"></video><figcaption>Left: human demonstration. Right: two YAM arms copy it with 16 pushes planned in simulation.</figcaption></figure>
 </div>
 
-<h3 class="group">UR5 strikes</h3>
+<h3 class="group" id="robot-ur5">UR5 strikes</h3>
 <p>A UR5 strikes an object so that it slides to a target. We plan the strike speed in simulation on the <span class="pb">PokeBot</span> asset.</p>
 <details class="wall">
 <summary>Show the analysis: when is vision without force enough?</summary>
