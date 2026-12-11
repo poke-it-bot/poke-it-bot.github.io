@@ -161,6 +161,8 @@ main > * { min-width: 0; }
 }
 .teaser .lbtn small { font-weight: 400; font-size: .85em; color: var(--mut); }
 .teaser .lbtn svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.teaser a.lbtn { text-decoration: none; cursor: pointer; transition: border-color .15s, color .15s; }
+.teaser a.lbtn:hover, .teaser a.lbtn:focus-visible { border-color: var(--accent); color: var(--accent); }
 nav.top {
   position: relative; z-index: 2;
   display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s3);
@@ -525,7 +527,7 @@ a.ack-card { text-decoration: none; color: inherit; }
 <h1><span class="pb">PokeBot</span><img class="av-b" src="files/assets/pokebot_avatar.png" alt="" width="40" height="40">: Physics-Ready Digital Twins from a Phone and a Poke</h1>
 <p class="authors"><a href="https://yuzecai.com/">Yuze&nbsp;Cai</a><sup>1</sup>, <a href="https://zehaowen.com/">Zehao&nbsp;Wen</a><sup>1</sup>, <a href="https://www.linkedin.com/in/justinely316/">Justin&nbsp;Ely</a><sup>1</sup>, <a href="https://48tuhin-jpg.github.io">Tuhin&nbsp;Basu</a><sup>1</sup>, <a href="https://offjangir.github.io">Yash&nbsp;Jangir</a><sup>1</sup>, <a href="https://homangab.github.io/">Homanga&nbsp;Bharadhwaj</a><sup>1</sup></p>
 <p class="affil"><sup>1</sup>Johns Hopkins University</p>
-<p class="links"><span class="lbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>Paper <small>coming soon</small></span><span class="lbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"></path><path d="M16 8l4 4-4 4"></path><path d="M13.5 5l-3 14"></path></svg>Code <small>coming soon</small></span></p>
+<p class="links"><a class="lbtn" href="https://github.com/curryabalone/PokeBot-Code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>Paper <small>coming soon</small></span><span class="lbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"></path><path d="M16 8l4 4-4 4"></path><path d="M13.5 5l-3 14"></path></svg>Code</a></p>
 </div>
 </section>
 <nav class="top" aria-label="Sections">
